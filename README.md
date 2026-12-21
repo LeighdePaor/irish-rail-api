@@ -159,6 +159,18 @@ az containerapp create \
 - Add `NTA_GTFS_R_API_KEY` later as a Container Apps secret/env var if desired.
 - With `min-replicas 0`, idle containers scale to zero; the first request after idle triggers a short cold start and seeds `/tmp/gtfs_irish_rail.sqlite` in the background without blocking `/health`.
 
+## Deploy: Render Free Web Service (Frankfurt, EU, €0/mo)
+
+The repo includes a `render.yaml` Blueprint (Free plan, `frankfurt`, Python `3.13.5`). The build pre-seeds the NTA GTFS Static SQLite DB (`data/gtfs_irish_rail.sqlite`), so schedules work straight after each cold start.
+
+1. Open https://dashboard.render.com/blueprints and click **New Blueprint Instance**.
+2. Connect GitHub and pick `LeighdePaor/irish-rail-api` (branch `main`).
+3. Click **Apply**. The service goes live at `https://irish-rail-api.onrender.com` (or the `.onrender.com` URL Render assigns).
+
+- **Free plan:** sleeps after ~15 min idle; the first request after that takes about a minute to wake.
+- **Refresh timetables:** run **Manual Deploy** (or call a Render Deploy Hook) to rebuild and re-seed GTFS when NTA publishes a new feed.
+- **Optional GTFS-R:** add `NTA_GTFS_R_API_KEY` later under the service's **Environment** tab. Without it, `/gtfs-r/*` returns 503 and everything else works. An empty value is treated as unset.
+
 ## Attribution & Licences
 
 - **Irish Rail Realtime XML:** Provided as-is by Iarnród Éireann (`https://api.irishrail.ie/realtime/`).

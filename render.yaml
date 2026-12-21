@@ -1,0 +1,17 @@
+# Render Blueprint: Free Web Service in Frankfurt (EU), EUR 0/mo, no card required.
+# GTFS Static SQLite is pre-seeded at build time so cold starts serve schedules immediately.
+# NTA_GTFS_R_API_KEY is intentionally omitted (optional); add it later in the Render Dashboard.
+services:
+  - type: web
+    name: irish-rail-api
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt && PYTHONPATH=src python scripts/refresh_gtfs_static.py
+    startCommand: bash startup.sh
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: IRISH_RAIL_GTFS_AUTO_SEED
+        value: "true"
