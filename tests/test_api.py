@@ -148,3 +148,16 @@ async def test_next_train_endpoint(api_client: httpx.AsyncClient):
 
     r3 = await api_client.get("/next-train?from=NonExistentStationXYZ")
     assert r3.status_code == 404
+
+
+async def test_root_redirects_to_docs(api_client: httpx.AsyncClient):
+    r = await api_client.get("/", follow_redirects=False)
+    assert r.status_code == 307
+    assert r.headers["location"] == "/docs"
+
+    h = await api_client.head("/", follow_redirects=False)
+    assert h.status_code == 307
+    assert h.headers["location"] == "/docs"
+
+    spec = (await api_client.get("/openapi.json")).json()
+    assert "/" not in spec["paths"]

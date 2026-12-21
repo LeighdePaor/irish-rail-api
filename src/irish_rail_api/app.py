@@ -10,7 +10,7 @@ import time
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from . import __version__
 from .cache import AsyncTTLCache
@@ -137,6 +137,10 @@ def create_app(
 
     def get_service() -> TimetableService:
         return service
+
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse(url="/docs", status_code=307)
 
     @app.get("/health", response_model=HealthResponse, tags=["System"])
     async def health() -> HealthResponse:
