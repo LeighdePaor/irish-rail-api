@@ -1,0 +1,668 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfObjTrainMovements xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://api.irishrail.ie/realtime/">
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>GSTNS</LocationCode>
+    <LocationFullName>Greystones</LocationFullName>
+    <LocationOrder>1</LocationOrder>
+    <LocationType>O</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>00:00:00</ScheduledArrival>
+    <ScheduledDeparture>19:01:00</ScheduledDeparture>
+    <ExpectedArrival>00:00:00</ExpectedArrival>
+    <ExpectedDeparture>19:01:00</ExpectedDeparture>
+    <Arrival>18:55:06</Arrival>
+    <Departure>19:02:12</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>BR49</LocationCode>
+    <LocationFullName />
+    <LocationOrder>2</LocationOrder>
+    <LocationType>T</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:06:00</ScheduledArrival>
+    <ScheduledDeparture>19:06:00</ScheduledDeparture>
+    <ExpectedArrival>19:07:12</ExpectedArrival>
+    <ExpectedDeparture>19:06:18</ExpectedDeparture>
+    <Arrival>19:06:18</Arrival>
+    <Departure>19:06:36</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>BYARD</LocationCode>
+    <LocationFullName>Bray Yard</LocationFullName>
+    <LocationOrder>3</LocationOrder>
+    <LocationType>T</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:10:00</ScheduledArrival>
+    <ScheduledDeparture>19:10:00</ScheduledDeparture>
+    <ExpectedArrival>19:10:36</ExpectedArrival>
+    <ExpectedDeparture>19:10:36</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>BRAY</LocationCode>
+    <LocationFullName>Bray</LocationFullName>
+    <LocationOrder>4</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:11:00</ScheduledArrival>
+    <ScheduledDeparture>19:15:00</ScheduledDeparture>
+    <ExpectedArrival>19:11:36</ExpectedArrival>
+    <ExpectedDeparture>19:15:06</ExpectedDeparture>
+    <Arrival>19:11:06</Arrival>
+    <Departure>19:15:00</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>WBROK</LocationCode>
+    <LocationFullName>Woodbrook</LocationFullName>
+    <LocationOrder>5</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:17:30</ScheduledArrival>
+    <ScheduledDeparture>19:18:00</ScheduledDeparture>
+    <ExpectedArrival>19:17:30</ExpectedArrival>
+    <ExpectedDeparture>19:17:18</ExpectedDeparture>
+    <Arrival>19:16:48</Arrival>
+    <Departure>19:18:18</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>SKILL</LocationCode>
+    <LocationFullName>Shankill</LocationFullName>
+    <LocationOrder>6</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:19:30</ScheduledArrival>
+    <ScheduledDeparture>19:20:00</ScheduledDeparture>
+    <ExpectedArrival>19:19:48</ExpectedArrival>
+    <ExpectedDeparture>19:20:00</ExpectedDeparture>
+    <Arrival>19:19:30</Arrival>
+    <Departure>19:20:54</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>KILNY</LocationCode>
+    <LocationFullName>Killiney</LocationFullName>
+    <LocationOrder>7</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:22:30</ScheduledArrival>
+    <ScheduledDeparture>19:23:00</ScheduledDeparture>
+    <ExpectedArrival>19:23:24</ExpectedArrival>
+    <ExpectedDeparture>19:23:00</ExpectedDeparture>
+    <Arrival>19:22:30</Arrival>
+    <Departure>19:23:54</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>DLKEY</LocationCode>
+    <LocationFullName>Dalkey</LocationFullName>
+    <LocationOrder>8</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:27:00</ScheduledArrival>
+    <ScheduledDeparture>19:27:30</ScheduledDeparture>
+    <ExpectedArrival>19:27:54</ExpectedArrival>
+    <ExpectedDeparture>19:27:06</ExpectedDeparture>
+    <Arrival>19:26:36</Arrival>
+    <Departure>19:27:48</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>GLGRY</LocationCode>
+    <LocationFullName>Glenageary</LocationFullName>
+    <LocationOrder>9</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:29:30</ScheduledArrival>
+    <ScheduledDeparture>19:30:00</ScheduledDeparture>
+    <ExpectedArrival>19:29:48</ExpectedArrival>
+    <ExpectedDeparture>19:30:00</ExpectedDeparture>
+    <Arrival>19:29:30</Arrival>
+    <Departure>19:30:48</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>SCOVE</LocationCode>
+    <LocationFullName>Sandycove</LocationFullName>
+    <LocationOrder>10</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:31:30</ScheduledArrival>
+    <ScheduledDeparture>19:32:00</ScheduledDeparture>
+    <ExpectedArrival>19:32:18</ExpectedArrival>
+    <ExpectedDeparture>19:32:12</ExpectedDeparture>
+    <Arrival>19:31:42</Arrival>
+    <Departure>19:33:06</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>DLERY</LocationCode>
+    <LocationFullName>Dun Laoghaire</LocationFullName>
+    <LocationOrder>11</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:35:00</ScheduledArrival>
+    <ScheduledDeparture>19:35:30</ScheduledDeparture>
+    <ExpectedArrival>19:36:06</ExpectedArrival>
+    <ExpectedDeparture>19:35:30</ExpectedDeparture>
+    <Arrival>19:35:00</Arrival>
+    <Departure>19:36:12</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>SHILL</LocationCode>
+    <LocationFullName>Salthill and Monkstown</LocationFullName>
+    <LocationOrder>12</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:37:30</ScheduledArrival>
+    <ScheduledDeparture>19:38:00</ScheduledDeparture>
+    <ExpectedArrival>19:38:12</ExpectedArrival>
+    <ExpectedDeparture>19:37:42</ExpectedDeparture>
+    <Arrival>19:37:12</Arrival>
+    <Departure>19:38:36</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>SEAPT</LocationCode>
+    <LocationFullName>Seapoint</LocationFullName>
+    <LocationOrder>13</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:39:00</ScheduledArrival>
+    <ScheduledDeparture>19:39:30</ScheduledDeparture>
+    <ExpectedArrival>19:39:36</ExpectedArrival>
+    <ExpectedDeparture>19:39:18</ExpectedDeparture>
+    <Arrival>19:38:48</Arrival>
+    <Departure>19:40:18</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>BROCK</LocationCode>
+    <LocationFullName>Blackrock</LocationFullName>
+    <LocationOrder>14</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:41:30</ScheduledArrival>
+    <ScheduledDeparture>19:42:00</ScheduledDeparture>
+    <ExpectedArrival>19:42:18</ExpectedArrival>
+    <ExpectedDeparture>19:41:12</ExpectedDeparture>
+    <Arrival>19:40:42</Arrival>
+    <Departure>19:42:18</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>BTSTN</LocationCode>
+    <LocationFullName>Booterstown</LocationFullName>
+    <LocationOrder>15</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:43:30</ScheduledArrival>
+    <ScheduledDeparture>19:44:00</ScheduledDeparture>
+    <ExpectedArrival>19:43:48</ExpectedArrival>
+    <ExpectedDeparture>19:43:42</ExpectedDeparture>
+    <Arrival>19:43:12</Arrival>
+    <Departure>19:44:48</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>SIDNY</LocationCode>
+    <LocationFullName>Sydney Parade</LocationFullName>
+    <LocationOrder>16</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:46:00</ScheduledArrival>
+    <ScheduledDeparture>19:46:30</ScheduledDeparture>
+    <ExpectedArrival>19:46:48</ExpectedArrival>
+    <ExpectedDeparture>19:46:30</ExpectedDeparture>
+    <Arrival>19:46:00</Arrival>
+    <Departure>19:47:18</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>SMONT</LocationCode>
+    <LocationFullName>Sandymount</LocationFullName>
+    <LocationOrder>17</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:48:30</ScheduledArrival>
+    <ScheduledDeparture>19:49:00</ScheduledDeparture>
+    <ExpectedArrival>19:49:18</ExpectedArrival>
+    <ExpectedDeparture>19:49:12</ExpectedDeparture>
+    <Arrival>19:48:42</Arrival>
+    <Departure>19:50:18</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>LDWNE</LocationCode>
+    <LocationFullName>Lansdowne Road</LocationFullName>
+    <LocationOrder>18</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:50:30</ScheduledArrival>
+    <ScheduledDeparture>19:51:00</ScheduledDeparture>
+    <ExpectedArrival>19:51:48</ExpectedArrival>
+    <ExpectedDeparture>19:51:36</ExpectedDeparture>
+    <Arrival>19:51:06</Arrival>
+    <Departure>19:52:12</Departure>
+    <AutoArrival>1</AutoArrival>
+    <AutoDepart>1</AutoDepart>
+    <StopType>C</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>GCDK</LocationCode>
+    <LocationFullName>Grand Canal Dock</LocationFullName>
+    <LocationOrder>19</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:53:00</ScheduledArrival>
+    <ScheduledDeparture>19:54:00</ScheduledDeparture>
+    <ExpectedArrival>19:54:12</ExpectedArrival>
+    <ExpectedDeparture>19:55:12</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>N</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>DC427</LocationCode>
+    <LocationFullName />
+    <LocationOrder>20</LocationOrder>
+    <LocationType>T</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:54:30</ScheduledArrival>
+    <ScheduledDeparture>19:54:30</ScheduledDeparture>
+    <ExpectedArrival>19:55:42</ExpectedArrival>
+    <ExpectedDeparture>19:55:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>PERSE</LocationCode>
+    <LocationFullName>Dublin Pearse</LocationFullName>
+    <LocationOrder>21</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:56:00</ScheduledArrival>
+    <ScheduledDeparture>19:57:00</ScheduledDeparture>
+    <ExpectedArrival>19:57:12</ExpectedArrival>
+    <ExpectedDeparture>19:58:12</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>TARA</LocationCode>
+    <LocationFullName>Tara Street</LocationFullName>
+    <LocationOrder>22</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>19:58:30</ScheduledArrival>
+    <ScheduledDeparture>19:59:30</ScheduledDeparture>
+    <ExpectedArrival>19:59:42</ExpectedArrival>
+    <ExpectedDeparture>20:00:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>CNLLY</LocationCode>
+    <LocationFullName>Dublin Connolly</LocationFullName>
+    <LocationOrder>23</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:02:30</ScheduledArrival>
+    <ScheduledDeparture>20:03:30</ScheduledDeparture>
+    <ExpectedArrival>20:03:42</ExpectedArrival>
+    <ExpectedDeparture>20:04:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>OSSRY</LocationCode>
+    <LocationFullName />
+    <LocationOrder>24</LocationOrder>
+    <LocationType>T</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:04:30</ScheduledArrival>
+    <ScheduledDeparture>20:04:30</ScheduledDeparture>
+    <ExpectedArrival>20:05:42</ExpectedArrival>
+    <ExpectedDeparture>20:05:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>SUBJN</LocationCode>
+    <LocationFullName />
+    <LocationOrder>25</LocationOrder>
+    <LocationType>T</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:05:00</ScheduledArrival>
+    <ScheduledDeparture>20:05:00</ScheduledDeparture>
+    <ExpectedArrival>20:06:12</ExpectedArrival>
+    <ExpectedDeparture>20:06:12</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>EWALL</LocationCode>
+    <LocationFullName />
+    <LocationOrder>26</LocationOrder>
+    <LocationType>T</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:05:30</ScheduledArrival>
+    <ScheduledDeparture>20:05:30</ScheduledDeparture>
+    <ExpectedArrival>20:06:42</ExpectedArrival>
+    <ExpectedDeparture>20:06:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>CTARF</LocationCode>
+    <LocationFullName>Clontarf Road</LocationFullName>
+    <LocationOrder>27</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:06:30</ScheduledArrival>
+    <ScheduledDeparture>20:07:00</ScheduledDeparture>
+    <ExpectedArrival>20:07:42</ExpectedArrival>
+    <ExpectedDeparture>20:08:12</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>KLSTR</LocationCode>
+    <LocationFullName>Killester</LocationFullName>
+    <LocationOrder>28</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:09:00</ScheduledArrival>
+    <ScheduledDeparture>20:09:30</ScheduledDeparture>
+    <ExpectedArrival>20:10:12</ExpectedArrival>
+    <ExpectedDeparture>20:10:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>HTOWN</LocationCode>
+    <LocationFullName>Harmonstown</LocationFullName>
+    <LocationOrder>29</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:11:00</ScheduledArrival>
+    <ScheduledDeparture>20:11:30</ScheduledDeparture>
+    <ExpectedArrival>20:12:12</ExpectedArrival>
+    <ExpectedDeparture>20:12:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>RAHNY</LocationCode>
+    <LocationFullName>Raheny</LocationFullName>
+    <LocationOrder>30</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:13:00</ScheduledArrival>
+    <ScheduledDeparture>20:13:30</ScheduledDeparture>
+    <ExpectedArrival>20:14:12</ExpectedArrival>
+    <ExpectedDeparture>20:14:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>KBRCK</LocationCode>
+    <LocationFullName>Kilbarrack</LocationFullName>
+    <LocationOrder>31</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:15:00</ScheduledArrival>
+    <ScheduledDeparture>20:15:30</ScheduledDeparture>
+    <ExpectedArrival>20:16:12</ExpectedArrival>
+    <ExpectedDeparture>20:16:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>HWTHJ</LocationCode>
+    <LocationFullName>Howth Junction</LocationFullName>
+    <LocationOrder>32</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:17:00</ScheduledArrival>
+    <ScheduledDeparture>20:17:30</ScheduledDeparture>
+    <ExpectedArrival>20:18:12</ExpectedArrival>
+    <ExpectedDeparture>20:18:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>BYSDE</LocationCode>
+    <LocationFullName>Bayside</LocationFullName>
+    <LocationOrder>33</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:19:30</ScheduledArrival>
+    <ScheduledDeparture>20:20:00</ScheduledDeparture>
+    <ExpectedArrival>20:20:42</ExpectedArrival>
+    <ExpectedDeparture>20:21:12</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>SUTTN</LocationCode>
+    <LocationFullName>Sutton</LocationFullName>
+    <LocationOrder>34</LocationOrder>
+    <LocationType>S</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:22:00</ScheduledArrival>
+    <ScheduledDeparture>20:22:30</ScheduledDeparture>
+    <ExpectedArrival>20:23:12</ExpectedArrival>
+    <ExpectedDeparture>20:23:42</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+  <objTrainMovements>
+    <TrainCode>E943 </TrainCode>
+    <TrainDate>21 Dec 2026</TrainDate>
+    <LocationCode>HOWTH</LocationCode>
+    <LocationFullName>Howth</LocationFullName>
+    <LocationOrder>35</LocationOrder>
+    <LocationType>D</LocationType>
+    <TrainOrigin>Greystones</TrainOrigin>
+    <TrainDestination>Howth</TrainDestination>
+    <ScheduledArrival>20:30:00</ScheduledArrival>
+    <ScheduledDeparture>00:00:00</ScheduledDeparture>
+    <ExpectedArrival>20:31:12</ExpectedArrival>
+    <ExpectedDeparture>00:00:00</ExpectedDeparture>
+    <Arrival />
+    <Departure />
+    <AutoArrival />
+    <AutoDepart />
+    <StopType>-</StopType>
+  </objTrainMovements>
+</ArrayOfObjTrainMovements>

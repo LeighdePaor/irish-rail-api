@@ -1,0 +1,1000 @@
+[... earlier output omitted: 1437 lines, 38622 characters dropped from the start ...]
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id"
+          },
+          "trip_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Id"
+          },
+          "route_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "bearing": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bearing"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "current_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Status"
+          },
+          "stop_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entity_id"
+        ],
+        "title": "GtfsRealtimeVehicle"
+      },
+      "GtfsRealtimeVehiclesResponse": {
+        "properties": {
+          "feed_timestamp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feed Timestamp"
+          },
+          "irish_rail_only": {
+            "type": "boolean",
+            "title": "Irish Rail Only",
+            "default": true
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GtfsRealtimeVehicle"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "GtfsRealtimeVehiclesResponse"
+      },
+      "GtfsStaticStatus": {
+        "properties": {
+          "loaded": {
+            "type": "boolean",
+            "title": "Loaded"
+          },
+          "db_path": {
+            "type": "string",
+            "title": "Db Path"
+          },
+          "etag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etag"
+          },
+          "last_modified": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Modified"
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "feed_start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feed Start Date"
+          },
+          "feed_end_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feed End Date"
+          },
+          "stops_count": {
+            "type": "integer",
+            "title": "Stops Count",
+            "default": 0
+          },
+          "routes_count": {
+            "type": "integer",
+            "title": "Routes Count",
+            "default": 0
+          },
+          "trips_count": {
+            "type": "integer",
+            "title": "Trips Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "loaded",
+          "db_path"
+        ],
+        "title": "GtfsStaticStatus"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "uptime_seconds": {
+            "type": "number",
+            "title": "Uptime Seconds"
+          },
+          "cache": {
+            "$ref": "#/components/schemas/CacheStats"
+          },
+          "upstream": {
+            "$ref": "#/components/schemas/CircuitBreakerStatus"
+          },
+          "gtfs_static": {
+            "$ref": "#/components/schemas/GtfsStaticStatus"
+          },
+          "gtfs_realtime": {
+            "$ref": "#/components/schemas/GtfsRealtimeStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "uptime_seconds",
+          "cache",
+          "upstream",
+          "gtfs_static",
+          "gtfs_realtime"
+        ],
+        "title": "HealthResponse"
+      },
+      "NextTrainResponse": {
+        "properties": {
+          "origin_station": {
+            "$ref": "#/components/schemas/Station"
+          },
+          "destination_filter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Filter"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "ISO YYYY-MM-DD when queried for a specific/future date via GTFS static"
+          },
+          "mins": {
+            "type": "integer",
+            "title": "Mins"
+          },
+          "next_train": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Departure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "departures": {
+            "items": {
+              "$ref": "#/components/schemas/Departure"
+            },
+            "type": "array",
+            "title": "Departures"
+          },
+          "scheduled_departures": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduledDeparture"
+            },
+            "type": "array",
+            "title": "Scheduled Departures",
+            "description": "GTFS static scheduled departures (populated on future dates, include_schedule=true, or realtime fallback)"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin_station",
+          "mins",
+          "departures",
+          "meta"
+        ],
+        "title": "NextTrainResponse"
+      },
+      "ResponseMeta": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": "irish_rail_realtime_xml"
+          },
+          "fetched_at": {
+            "type": "string",
+            "title": "Fetched At",
+            "description": "ISO-8601 UTC timestamp when upstream data was fetched"
+          },
+          "fetched_at_dublin": {
+            "type": "string",
+            "title": "Fetched At Dublin",
+            "description": "ISO-8601 Europe/Dublin timestamp"
+          },
+          "cache": {
+            "type": "string",
+            "enum": [
+              "hit",
+              "miss",
+              "stale"
+            ],
+            "title": "Cache",
+            "description": "Cache status: hit, miss, or stale"
+          },
+          "ttl_seconds": {
+            "type": "integer",
+            "title": "Ttl Seconds",
+            "description": "Configured cache TTL for this resource"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Number of items returned"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution",
+            "description": "Open-data licence attribution when applicable (e.g. NTA CC BY 4.0)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fetched_at",
+          "fetched_at_dublin",
+          "cache",
+          "ttl_seconds",
+          "count"
+        ],
+        "title": "ResponseMeta"
+      },
+      "ScheduledDeparture": {
+        "properties": {
+          "trip_id": {
+            "type": "string",
+            "title": "Trip Id"
+          },
+          "train_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Code",
+            "description": "GTFS trip_short_name (often matches Irish Rail TrainCode)"
+          },
+          "route_id": {
+            "type": "string",
+            "title": "Route Id"
+          },
+          "route_short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Short Name"
+          },
+          "route_long_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Long Name"
+          },
+          "service_id": {
+            "type": "string",
+            "title": "Service Id"
+          },
+          "service_date": {
+            "type": "string",
+            "title": "Service Date",
+            "description": "ISO YYYY-MM-DD service date"
+          },
+          "stop_id": {
+            "type": "string",
+            "title": "Stop Id"
+          },
+          "stop_name": {
+            "type": "string",
+            "title": "Stop Name"
+          },
+          "stop_sequence": {
+            "type": "integer",
+            "title": "Stop Sequence"
+          },
+          "headsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headsign",
+            "description": "Trip headsign (or final stop name when headsign is blank)"
+          },
+          "arrival_time": {
+            "type": "string",
+            "title": "Arrival Time",
+            "description": "Raw GTFS HH:MM:SS (may exceed 24:00:00 after midnight)"
+          },
+          "departure_time": {
+            "type": "string",
+            "title": "Departure Time",
+            "description": "Raw GTFS HH:MM:SS (may exceed 24:00:00 after midnight)"
+          },
+          "arrival_time_display": {
+            "type": "string",
+            "title": "Arrival Time Display",
+            "description": "Normalised 24h HH:MM local time"
+          },
+          "departure_time_display": {
+            "type": "string",
+            "title": "Departure Time Display",
+            "description": "Normalised 24h HH:MM local time"
+          },
+          "is_next_day": {
+            "type": "boolean",
+            "title": "Is Next Day",
+            "description": "True when departure_time is >= 24:00:00 (post-midnight)",
+            "default": false
+          },
+          "pickup_type": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup Type"
+          },
+          "drop_off_type": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Off Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trip_id",
+          "route_id",
+          "service_id",
+          "service_date",
+          "stop_id",
+          "stop_name",
+          "stop_sequence",
+          "arrival_time",
+          "departure_time",
+          "arrival_time_display",
+          "departure_time_display"
+        ],
+        "title": "ScheduledDeparture"
+      },
+      "Station": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "4-5 letter Irish Rail station code, e.g. CNLLY, HSTON"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Numeric Irish Rail station ID"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Official station description/name"
+          },
+          "alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias",
+            "description": "Alternative station name, if any"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "id",
+          "name"
+        ],
+        "title": "Station"
+      },
+      "StationDeparturesResponse": {
+        "properties": {
+          "station": {
+            "$ref": "#/components/schemas/Station"
+          },
+          "mins": {
+            "type": "integer",
+            "title": "Mins"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Departure"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station",
+          "mins",
+          "data",
+          "meta"
+        ],
+        "title": "StationDeparturesResponse"
+      },
+      "StationListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Station"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "StationListResponse"
+      },
+      "StationResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Station"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "StationResponse"
+      },
+      "StationScheduleResponse": {
+        "properties": {
+          "station": {
+            "$ref": "#/components/schemas/Station"
+          },
+          "gtfs_stop_id": {
+            "type": "string",
+            "title": "Gtfs Stop Id"
+          },
+          "gtfs_stop_name": {
+            "type": "string",
+            "title": "Gtfs Stop Name"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "ISO YYYY-MM-DD service date"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduledDeparture"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "station",
+          "gtfs_stop_id",
+          "gtfs_stop_name",
+          "date",
+          "data",
+          "meta"
+        ],
+        "title": "StationScheduleResponse"
+      },
+      "TrainMovement": {
+        "properties": {
+          "location_order": {
+            "type": "integer",
+            "title": "Location Order"
+          },
+          "location_code": {
+            "type": "string",
+            "title": "Location Code"
+          },
+          "location_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Name"
+          },
+          "location_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Type",
+            "description": "O=Origin, S=Stop, T=TimingPoint, D=Destination"
+          },
+          "stop_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Type",
+            "description": "C=Current, N=Next, or null"
+          },
+          "scheduled_arrival": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Arrival"
+          },
+          "scheduled_departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Departure"
+          },
+          "expected_arrival": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Arrival"
+          },
+          "expected_departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Departure"
+          },
+          "arrival": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival",
+            "description": "Actual arrival time, if recorded"
+          },
+          "departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure",
+            "description": "Actual departure time, if recorded"
+          },
+          "auto_arrival": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Arrival"
+          },
+          "auto_depart": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Depart"
+          }
+        },
+        "type": "object",
+        "required": [
+          "location_order",
+          "location_code"
+        ],
+        "title": "TrainMovement"
+      },
+      "TrainMovementsResponse": {
+        "properties": {
+          "train_code": {
+            "type": "string",
+            "title": "Train Code"
+          },
+          "train_date": {
+            "type": "string",
+            "title": "Train Date"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TrainMovement"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_code",
+          "train_date",
+          "data",
+          "meta"
+        ],
+        "title": "TrainMovementsResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

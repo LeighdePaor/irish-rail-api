@@ -1,0 +1,107 @@
+# Irish Rail Timetable JSON API (v0.2.0)
+
+A local, cached, rate-limited, normalised JSON API combining:
+1. **Irish Rail Realtime XML** (`https://api.irishrail.ie/realtime/realtime.asmx`) — live 5–90 min departures, running trains, and stop movements.
+2. **NTA GTFS Static** (`https://www.transportforireland.ie/transitData/Data/GTFS_Irish_Rail.zip`, **CC BY 4.0 — National Transport Authority**) — indexed local SQLite full-day & future-date scheduled timetables with `ETag`/`Last-Modified` conditional refresh.
+3. **NTA GTFS-Realtime v2** (`https://api.nationaltransport.ie/gtfsr/v2`, **CC BY 4.0 — National Transport Authority**) — optional Trip Updates & Vehicle Positions wired via `NTA_GTFS_R_API_KEY`, with graceful degradation when the key is unset.
+
+## Quickstart
+
+```bash
+cd irish-rail-api
+
+# 1. Refresh / index NTA GTFS Static into data/gtfs_irish_rail.sqlite (polite ETag/304 cache)
+./venv/bin/python scripts/refresh_gtfs_static.py
+
+# 2. Run the local API server (binds to localhost only; unhosted by default)
+./venv/bin/uvicorn irish_rail_api.app:app --host 127.0.0.1 --port 8765
+
+# Swagger UI:   http://127.0.0.1:8765/docs
+# OpenAPI JSON: http://127.0.0.1:8765/openapi.json (exported to ./openapi.json)
+```
+
+### Tests & Scripts
+
+```bash
+# Offline unit & fixture test suite
+./venv/bin/pytest -v
+
+# Re-export openapi.json after schema changes
+./venv/bin/python scripts/export_openapi.py
+
+# Polite live smoke check (against a running local server)
+BASE_URL=http://127.0.0.1:8765 ./venv/bin/python scripts/smoke_live.py
+```
+
+## Endpoints
+
+| Method & Path | Source | Key Query Params | Cache TTL |
+|---|---|---|---|
+| `GET /health` | System | — (shows XML circuit breaker, GTFS static status, GTFS-R v2 status) | None |
+| `GET /stations` | Irish Rail XML | `type` (`A\|M\|S\|D`), `q` (name/alias/code substring) | 24h |
+| `GET /stations/{code}` | Irish Rail XML | — (case-insensitive, 404 if unknown) | 24h |
+| `GET /stations/{code}/departures` | Irish Rail XML | `mins` (5–90), `direction`, `destination`, `train_type` | 30s |
+| `GET /stations/{code}/schedule` | NTA GTFS Static | `date` (ISO `YYYY-MM-DD`), `from_time`, `to_time`, `destination`, `limit` (1–500) | 24h (ETag/304) |
+| `GET /trains` | Irish Rail XML | `type` (`A\|M\|S\|D`), `status` (`R\|N\|T`) | 30s |
+| `GET /trains/{train_id}` | Irish Rail XML | `date` (ISO `YYYY-MM-DD`, default today in `Europe/Dublin`) | 45s |
+| `GET /next-train` | XML + GTFS Static | `from`, `to`, `date` (future dates use GTFS static), `include_schedule`, `mins`, `limit` | 30s / 24h |
+| `GET /gtfs-r/trip-updates` | NTA GTFS-R v2 | `trip_id`, `route_id`, `stop_id`, `irish_rail_only` (default `true`) | 30s |
+| `GET /gtfs-r/vehicles` | NTA GTFS-R v2 | `trip_id`, `route_id`, `irish_rail_only` (default `true`) | 30s |
+
+### Graceful Degradation (When `NTA_GTFS_R_API_KEY` Is Unset)
+
+- `/health` stays `status: "ok"` and reports `gtfs_realtime: { configured: false, status: "disabled_no_api_key" }`.
+- All Irish Rail XML endpoints and NTA GTFS Static schedule endpoints continue working 100% normally.
+- `/gtfs-r/trip-updates` and `/gtfs-r/vehicles` return HTTP `503 Service Unavailable` with a structured JSON message referencing `NTA_GTFS_R_API_KEY` and `https://developer.nationaltransport.ie/`.
+
+### Example Queries
+
+```bash
+# Next trains leaving Dublin Connolly right now
+curl -s "http://127.0.0.1:8765/next-train?from=Connolly&limit=3"
+
+# Full-day schedule for Dublin Heuston tomorrow morning
+curl -s "http://127.0.0.1:8765/stations/HSTON/schedule?date=2026-12-22&from_time=07:00&to_time=10:00"
+
+# Future-date /next-train (automatically uses NTA GTFS Static)
+curl -s "http://127.0.0.1:8765/next-train?from=CNLLY&to=Howth&date=2026-12-22&limit=5"
+
+# NTA GTFS-R v2 Irish Rail trip updates (once NTA_GTFS_R_API_KEY is set)
+curl -s "http://127.0.0.1:8765/gtfs-r/trip-updates?irish_rail_only=true"
+```
+
+## 2-Minute NTA GTFS-R v2 API Key Setup
+
+1. Visit **https://developer.nationaltransport.ie/** and click **Sign up** (or **Sign in**).
+2. Confirm your email and sign in to the NTA Developer Portal.
+3. Open **Products** -> select the free **GTFS-R** (v2) product -> click **Subscribe** (instant approval under NTA's fair usage policy).
+4. Open your **Profile** (top right) -> under **Subscriptions**, click **Show** next to **Primary key** and copy it.
+5. Save the key as **`NTA_GTFS_R_API_KEY`** in Vault / your shell environment before starting the server. The client sends it via the verified `x-api-key` header to `https://api.nationaltransport.ie/gtfsr/v2/TripUpdates?format=json` and `/Vehicles?format=json`.
+
+## Environment Variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `IRISH_RAIL_BASE_URL` | `https://api.irishrail.ie/realtime/realtime.asmx` | Irish Rail XML base URL |
+| `IRISH_RAIL_USER_AGENT` | `irish-rail-api/0.2.0 (...)` | Polite identifying User-Agent |
+| `IRISH_RAIL_TIMEOUT_SECONDS` | `12.0` | Upstream HTTP request timeout |
+| `IRISH_RAIL_TTL_STATIONS` | `86400` | Stations cache TTL (s) |
+| `IRISH_RAIL_TTL_DEPARTURES` | `30` | Departures cache TTL (s) |
+| `IRISH_RAIL_TTL_TRAINS` | `30` | Current trains cache TTL (s) |
+| `IRISH_RAIL_TTL_MOVEMENTS` | `45` | Train movements cache TTL (s) |
+| `IRISH_RAIL_TTL_GTFS_R` | `30` | NTA GTFS-R v2 cache TTL (s) |
+| `IRISH_RAIL_MAX_STALE_SECONDS` | `600` | Max stale window on upstream error (s) |
+| `IRISH_RAIL_MIN_INTERVAL_SECONDS` | `0.25` | Minimum gap between upstream calls (s) |
+| `IRISH_RAIL_MAX_RETRIES` | `3` | Retries on 429/5xx/network errors |
+| `IRISH_RAIL_CB_FAILURE_THRESHOLD` | `5` | Consecutive failures to open circuit breaker |
+| `IRISH_RAIL_CB_RECOVERY_SECONDS` | `30.0` | Cooldown before half-open probe (s) |
+| `IRISH_RAIL_GTFS_STATIC_URL` | `https://www.transportforireland.ie/transitData/Data/GTFS_Irish_Rail.zip` | NTA GTFS Static zip URL |
+| `IRISH_RAIL_GTFS_DB_PATH` | `data/gtfs_irish_rail.sqlite` (relative to working dir) | Indexed local SQLite DB path |
+| `IRISH_RAIL_GTFS_MIN_REFRESH_SECONDS` | `86400` | Min interval between static zip checks (s) |
+| `IRISH_RAIL_NTA_GTFS_R_BASE_URL` | `https://api.nationaltransport.ie/gtfsr/v2` | NTA GTFS-R v2 base URL |
+| `NTA_GTFS_R_API_KEY` | *(unset)* | Free NTA developer portal key (`x-api-key`) |
+
+## Attribution & Licences
+
+- **Irish Rail Realtime XML:** Provided as-is by Iarnród Éireann (`https://api.irishrail.ie/realtime/`).
+- **NTA GTFS Static & GTFS-Realtime v2:** Licensed under **Creative Commons Attribution 4.0 (CC BY 4.0)**, attributed to the **National Transport Authority** (`https://www.transportforireland.ie/transitData/PT_Data.html`, `https://data.gov.ie/dataset/nta-gtfs`).
