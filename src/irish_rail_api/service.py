@@ -13,6 +13,8 @@ from .gtfs_static import (
     NTA_ATTRIBUTION,
     GtfsStaticNotLoadedError,
     GtfsStaticStore,
+    _normalize_station_name,
+    parse_filter_time_seconds,
 )
 from .models import (
     CacheState,
@@ -20,6 +22,8 @@ from .models import (
     Departure,
     GtfsRealtimeTripUpdatesResponse,
     GtfsRealtimeVehiclesResponse,
+    JourneyItem,
+    JourneysResponse,
     NextTrainResponse,
     ResponseMeta,
     ScheduledDeparture,
@@ -32,7 +36,7 @@ from .models import (
     TrainMovementsResponse,
     TrainStatus,
 )
-from .upstream import IrishRailClient
+from .upstream import CircuitBreakerOpenError, IrishRailClient, UpstreamError
 from .xml_parser import (
     parse_current_trains_xml,
     parse_station_data_xml,
@@ -426,6 +430,206 @@ class TimetableService:
             departures=sliced,
             scheduled_departures=scheduled,
             meta=meta,
+        )
+
+
+    @staticmethod
+    def _match_realtime_departure(
+        item: JourneyItem,
+        by_code: dict[str, Departure],
+        departures: list[Departure],
+    ) -> Optional[Departure]:
+        if item.train_code:
+            code_key = item.train_code.strip().upper()
+            if code_key in by_code:
+                return by_code[code_key]
+
+        item_head = _normalize_station_name(item.headsign or "")
+        item_dest = _normalize_station_name(item.destination_stop_name or "")
+        for dep in departures:
+            if dep.scheduled_departure != item.departure_time_display:
+                continue
+            dep_dest = _normalize_station_name(dep.destination)
+            if item_head and dep_dest and (item_head in dep_dest or dep_dest in item_head):
+                return dep
+            if item_dest and dep_dest and (item_dest in dep_dest or dep_dest in item_dest):
+                return dep
+        return None
+
+    async def get_journeys(
+        self,
+        from_query: str,
+        to_query: Optional[str] = None,
+        travel_date: Optional[date] = None,
+        from_time: Optional[str] = None,
+        to_time: Optional[str] = None,
+        limit: int = 50,
+    ) -> JourneysResponse:
+        origin_station = await self.resolve_station(from_query)
+        dest_station: Optional[Station] = None
+        if to_query and to_query.strip():
+            dest_station = await self.resolve_station(to_query)
+            if dest_station.code == origin_station.code:
+                raise ValueError("Origin and destination stations must be different")
+
+        today_dublin = datetime.now(DUBLIN_TZ).date()
+        effective_date = travel_date or today_dublin
+
+        # Validate time filters upfront so malformed values always return 422
+        from_secs = parse_filter_time_seconds(from_time) if from_time else None
+        to_secs = parse_filter_time_seconds(to_time) if to_time else None
+
+        if self.gtfs_static.is_loaded():
+            orig_mapped = self.gtfs_static.resolve_stop_for_station(origin_station)
+            if orig_mapped is None:
+                raise NotFoundError(
+                    f"No GTFS stop mapping found for station '{origin_station.code}' ({origin_station.name})"
+                )
+            orig_stop_id, orig_stop_name = orig_mapped
+
+            dest_stop_id: Optional[str] = None
+            dest_stop_name: Optional[str] = None
+            if dest_station is not None:
+                dest_mapped = self.gtfs_static.resolve_stop_for_station(dest_station)
+                if dest_mapped is None:
+                    raise NotFoundError(
+                        f"No GTFS stop mapping found for station '{dest_station.code}' ({dest_station.name})"
+                    )
+                dest_stop_id, dest_stop_name = dest_mapped
+
+            items = self.gtfs_static.get_journeys(
+                origin_stop_id=orig_stop_id,
+                origin_stop_name=orig_stop_name,
+                dest_stop_id=dest_stop_id,
+                dest_stop_name=dest_stop_name,
+                service_date=effective_date,
+                from_time=from_time,
+                to_time=to_time,
+                limit=limit,
+            )
+
+            realtime_enriched = False
+            any_live = False
+            if effective_date == today_dublin:
+                try:
+                    dep_resp = await self.get_station_departures(origin_station.code, mins=90)
+                    realtime_enriched = True
+                    by_code = {
+                        d.train_code.strip().upper(): d
+                        for d in dep_resp.data
+                        if d.train_code
+                    }
+                    for item in items:
+                        matched = self._match_realtime_departure(item, by_code, dep_resp.data)
+                        if matched is not None:
+                            any_live = True
+                            item.realtime = True
+                            item.due_in_mins = matched.due_in_mins
+                            item.late_mins = matched.late_mins
+                            item.expected_departure = matched.expected_departure
+                            item.status = matched.status
+                            item.last_location = matched.last_location
+                            if not item.train_code and matched.train_code:
+                                item.train_code = matched.train_code
+                except (UpstreamError, CircuitBreakerOpenError):
+                    pass
+
+            source = (
+                "nta_gtfs_static+irish_rail_realtime_xml"
+                if any_live
+                else "nta_gtfs_static"
+            )
+            return JourneysResponse(
+                origin_station=origin_station,
+                destination_station=dest_station,
+                date=effective_date.isoformat(),
+                from_time=from_time,
+                to_time=to_time,
+                realtime_enriched=realtime_enriched,
+                data=items,
+                meta=self._build_meta(
+                    self._gtfs_static_fetched_at(),
+                    "hit",
+                    self.settings.gtfs_min_refresh_seconds,
+                    len(items),
+                    source=source,
+                    attribution=NTA_ATTRIBUTION,
+                ),
+            )
+
+        # Fallback when GTFS static DB is not loaded
+        if effective_date != today_dublin:
+            raise GtfsStaticNotLoadedError(
+                f"GTFS static database not loaded at {self.gtfs_static.db_path}; cannot query future date {effective_date.isoformat()}."
+            )
+
+        dep_resp = await self.get_station_departures(origin_station.code, mins=90)
+        dest_needles: set[str] = set()
+        if dest_station is not None:
+            dest_needles.add(_normalize_station_name(dest_station.name))
+            dest_needles.add(dest_station.name.lower())
+            if dest_station.alias:
+                dest_needles.add(_normalize_station_name(dest_station.alias))
+                dest_needles.add(dest_station.alias.lower())
+            dest_needles.discard("")
+
+        fallback_items: list[JourneyItem] = []
+        for dep in dep_resp.data:
+            dep_hhmm = dep.scheduled_departure or dep.expected_departure
+            if not dep_hhmm:
+                continue
+            if dest_needles:
+                dep_dest_raw = dep.destination.lower()
+                dep_dest_norm = _normalize_station_name(dep.destination)
+                if not any(
+                    n in dep_dest_raw or (dep_dest_norm and (n in dep_dest_norm or dep_dest_norm in n))
+                    for n in dest_needles
+                ):
+                    continue
+            try:
+                dep_secs = parse_filter_time_seconds(dep_hhmm)
+            except ValueError:
+                continue
+            if from_secs is not None and dep_secs < from_secs:
+                continue
+            if to_secs is not None and dep_secs > to_secs:
+                continue
+
+            fallback_items.append(
+                JourneyItem(
+                    trip_id=None,
+                    train_code=dep.train_code,
+                    route_short_name=dep.train_type,
+                    route_name=dep.train_type,
+                    headsign=dep.destination,
+                    origin_stop_name=origin_station.name,
+                    destination_stop_name=dest_station.name if dest_station else dep.destination,
+                    departure_time=dep_hhmm,
+                    departure_time_display=dep_hhmm[:5],
+                    arrival_time=None,
+                    arrival_time_display=None,
+                    duration_mins=None,
+                    is_next_day=False,
+                    realtime=True,
+                    due_in_mins=dep.due_in_mins,
+                    late_mins=dep.late_mins,
+                    expected_departure=dep.expected_departure,
+                    status=dep.status,
+                    last_location=dep.last_location,
+                )
+            )
+            if len(fallback_items) >= limit:
+                break
+
+        return JourneysResponse(
+            origin_station=origin_station,
+            destination_station=dest_station,
+            date=effective_date.isoformat(),
+            from_time=from_time,
+            to_time=to_time,
+            realtime_enriched=True,
+            data=fallback_items,
+            meta=dep_resp.meta.model_copy(update={"count": len(fallback_items)}),
         )
 
     async def get_gtfs_r_trip_updates(

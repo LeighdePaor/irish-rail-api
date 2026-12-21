@@ -150,14 +150,52 @@ async def test_next_train_endpoint(api_client: httpx.AsyncClient):
     assert r3.status_code == 404
 
 
-async def test_root_redirects_to_docs(api_client: httpx.AsyncClient):
-    r = await api_client.get("/", follow_redirects=False)
-    assert r.status_code == 307
-    assert r.headers["location"] == "/docs"
+async def test_root_serves_mobile_web_ui_and_hidden_from_openapi(api_client: httpx.AsyncClient):
+    r = await api_client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert "Irish Rail Times" in r.text
+    assert 'name="viewport"' in r.text
+    assert "/static/app.js" in r.text
 
-    h = await api_client.head("/", follow_redirects=False)
-    assert h.status_code == 307
-    assert h.headers["location"] == "/docs"
+    h = await api_client.head("/")
+    assert h.status_code == 200
+    assert "text/html" in h.headers["content-type"]
+
+    css = await api_client.get("/static/styles.css")
+    assert css.status_code == 200
+    js = await api_client.get("/static/app.js")
+    assert js.status_code == 200
 
     spec = (await api_client.get("/openapi.json")).json()
     assert "/" not in spec["paths"]
+    assert "/journeys" in spec["paths"]
+
+
+async def test_journeys_realtime_fallback_and_validation(api_client: httpx.AsyncClient):
+    # GTFS static is unloaded in api_client -> falls back to live XML for today
+    r = await api_client.get("/journeys?from=CNLLY&to=HOWTH&from_time=19:50&to_time=21:00")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["origin_station"]["code"] == "CNLLY"
+    assert body["destination_station"]["code"] == "HOWTH"
+    assert body["realtime_enriched"] is True
+    assert len(body["data"]) > 0
+    assert all(item["realtime"] is True for item in body["data"])
+    assert any(item["train_code"] == "E943" for item in body["data"])
+
+    # Unknown station -> 404
+    r_404 = await api_client.get("/journeys?from=ZZZZZ")
+    assert r_404.status_code == 404
+
+    # Same origin & destination -> 422
+    r_same = await api_client.get("/journeys?from=CNLLY&to=CNLLY")
+    assert r_same.status_code == 422
+
+    # Invalid time format -> 422
+    r_bad_time = await api_client.get("/journeys?from=CNLLY&from_time=99:99")
+    assert r_bad_time.status_code == 422
+
+    # Future date without GTFS static -> 503
+    r_future = await api_client.get("/journeys?from=CNLLY&date=2099-01-01")
+    assert r_future.status_code == 503

@@ -257,3 +257,174 @@ async def test_schedule_endpoint_and_next_train_fallback(tmp_path: Path):
         assert fb["date"] == "2026-12-22"
 
     await upstream_http.aclose()
+
+
+def _build_journey_gtfs_zip() -> bytes:
+    """Build a GTFS zip with intermediate stop (Clontarf Road), terminus (Howth), and a live-matching trip E943."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(
+            "feed_info.txt",
+            "feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version\n"
+            "National Transport Authority,https://www.nationaltransport.ie/,en,20261201,20271231,TEST-J1\n",
+        )
+        zf.writestr(
+            "agency.txt",
+            "agency_id,agency_name,agency_url,agency_timezone\n"
+            "IR,Iarnród Éireann / Irish Rail,https://www.irishrail.ie/,Europe/Dublin\n",
+        )
+        zf.writestr(
+            "routes.txt",
+            "route_id,agency_id,route_short_name,route_long_name,route_type\n"
+            "DART-N,IR,DART,Bray - Howth,2\n"
+            "IC-CORK,IR,InterCity,Dublin Heuston - Cork,2\n",
+        )
+        zf.writestr(
+            "stops.txt",
+            "stop_id,stop_code,stop_name,stop_lat,stop_lon\n"
+            "8220IR0007,999100,Connolly,53.351252,-6.249704\n"
+            "8220IR0008,999109,Clontarf Road,53.3629,-6.2275\n"
+            "8240IR0017,999106,Howth,53.3891,-6.0740\n"
+            "8220IR0132,999001,Dublin Heuston,53.346404,-6.293487\n"
+            "8370IR0126,999030,Cork (Kent),51.901363,-8.458343\n",
+        )
+        zf.writestr(
+            "calendar.txt",
+            "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
+            "SVC_ALL,1,1,1,1,1,1,1,20261201,20271231\n",
+        )
+        zf.writestr(
+            "calendar_dates.txt",
+            "service_id,date,exception_type\n",
+        )
+        zf.writestr(
+            "trips.txt",
+            "route_id,service_id,trip_id,trip_headsign,trip_short_name,direction_id\n"
+            "DART-N,SVC_ALL,TJ1,Howth,E801,0\n"
+            "DART-N,SVC_ALL,TJ2,Howth,E943,0\n"
+            "IC-CORK,SVC_ALL,TJ3,Cork (Kent),A201,0\n",
+        )
+        zf.writestr(
+            "stop_times.txt",
+            "trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type\n"
+            "TJ1,08:00:00,08:02:00,8220IR0007,1,0,0\n"
+            "TJ1,08:07:00,08:08:00,8220IR0008,2,0,0\n"
+            "TJ1,08:30:00,08:30:00,8240IR0017,3,0,0\n"
+            "TJ2,20:02:00,20:03:00,8220IR0007,1,0,0\n"
+            "TJ2,20:08:00,20:09:00,8220IR0008,2,0,0\n"
+            "TJ2,20:30:00,20:30:00,8240IR0017,3,0,0\n"
+            "TJ3,09:00:00,09:00:00,8220IR0132,1,0,0\n"
+            "TJ3,11:35:00,11:35:00,8370IR0126,2,0,0\n",
+        )
+    return buf.getvalue()
+
+
+async def test_journeys_endpoint_intermediate_stop_timebox_future_and_live_enrichment(
+    tmp_path: Path,
+):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    db_path = tmp_path / "gtfs_journeys.sqlite"
+    settings = Settings(
+        min_request_interval_seconds=0.0,
+        max_retries=0,
+        gtfs_db_path=str(db_path),
+    )
+    store = GtfsStaticStore(settings)
+    store.load_from_zip_bytes(_build_journey_gtfs_zip())
+
+    stations_xml = (FIXTURES / "stations.xml").read_text(encoding="utf-8")
+    cnlly_xml = (FIXTURES / "station_data_cnlly.xml").read_text(encoding="utf-8")
+
+    def ir_handler(request: httpx.Request) -> httpx.Response:
+        if "getAllStationsXML" in request.url.path:
+            return httpx.Response(200, text=stations_xml)
+        if "getStationDataByCodeXML" in request.url.path:
+            return httpx.Response(200, text=cnlly_xml)
+        return httpx.Response(404)
+
+    upstream_http = httpx.AsyncClient(transport=httpx.MockTransport(ir_handler))
+    ir_client = IrishRailClient(settings, http_client=upstream_http)
+    app = create_app(
+        settings=settings,
+        client=ir_client,
+        cache=AsyncTTLCache(),
+        gtfs_static=store,
+    )
+
+    today_iso = datetime.now(ZoneInfo("Europe/Dublin")).date().isoformat()
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        # 1. Intermediate stop match (Connolly -> Clontarf Road, where train terminates at Howth)
+        r_mid = await client.get(
+            "/journeys?from=CNLLY&to=CTARF&date=2026-12-23&from_time=07:30&to_time=09:00"
+        )
+        assert r_mid.status_code == 200
+        b_mid = r_mid.json()
+        assert b_mid["origin_station"]["code"] == "CNLLY"
+        assert b_mid["destination_station"]["code"] == "CTARF"
+        assert b_mid["realtime_enriched"] is False
+        assert len(b_mid["data"]) == 1
+        j = b_mid["data"][0]
+        assert j["trip_id"] == "TJ1"
+        assert j["departure_time_display"] == "08:02"
+        assert j["arrival_time_display"] == "08:07"
+        assert j["duration_mins"] == 5
+        assert j["headsign"] == "Howth"
+        assert j["realtime"] is False
+
+        # 2. Reverse direction (Howth -> Connolly) should NOT match northbound trips
+        r_rev = await client.get("/journeys?from=HOWTH&to=CNLLY&date=2026-12-23")
+        assert r_rev.status_code == 200
+        assert r_rev.json()["data"] == []
+
+        # 3. Terminus match (Heuston -> Cork) on future date
+        r_ic = await client.get(
+            "/journeys?from=HSTON&to=CORK&date=2026-12-24&from_time=08:00&to_time=10:00"
+        )
+        assert r_ic.status_code == 200
+        ic_items = r_ic.json()["data"]
+        assert len(ic_items) == 1
+        assert ic_items[0]["departure_time_display"] == "09:00"
+        assert ic_items[0]["arrival_time_display"] == "11:35"
+        assert ic_items[0]["duration_mins"] == 155
+        assert ic_items[0]["route_short_name"] == "InterCity"
+
+        # 4. Today realtime enrichment: TJ2 (E943) matches live XML fixture
+        r_today = await client.get(
+            f"/journeys?from=CNLLY&to=HOWTH&date={today_iso}&from_time=19:30&to_time=21:00"
+        )
+        assert r_today.status_code == 200
+        b_today = r_today.json()
+        assert b_today["realtime_enriched"] is True
+        assert b_today["meta"]["source"] == "nta_gtfs_static+irish_rail_realtime_xml"
+        assert len(b_today["data"]) == 1
+        live_j = b_today["data"][0]
+        assert live_j["trip_id"] == "TJ2"
+        assert live_j["train_code"] == "E943"
+        assert live_j["realtime"] is True
+        assert live_j["due_in_mins"] == 12
+        assert live_j["late_mins"] == 1
+        assert live_j["expected_departure"] == "20:04"
+        assert live_j["status"] == "En Route"
+        assert live_j["last_location"] == "Departed Lansdowne Road"
+        assert live_j["arrival_time_display"] == "20:30"
+        assert live_j["duration_mins"] == 27
+
+        # 5. Optional 'to' omitted returns all departures from Connolly in time window
+        r_all = await client.get("/journeys?from=CNLLY&date=2026-12-23")
+        assert r_all.status_code == 200
+        b_all = r_all.json()
+        assert b_all["destination_station"] is None
+        assert [x["trip_id"] for x in b_all["data"]] == ["TJ1", "TJ2"]
+        assert b_all["data"][0]["arrival_time"] is None
+        assert b_all["data"][0]["duration_mins"] is None
+
+        # 6. Unknown station -> 404
+        r_404 = await client.get("/journeys?from=CNLLY&to=NOPE999&date=2026-12-23")
+        assert r_404.status_code == 404
+
+    await upstream_http.aclose()

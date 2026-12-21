@@ -6,11 +6,13 @@ import asyncio
 from contextlib import asynccontextmanager
 import logging
 from datetime import date
+from pathlib import Path
 import time
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Query, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import __version__
 from .cache import AsyncTTLCache
@@ -22,6 +24,7 @@ from .models import (
     GtfsRealtimeTripUpdatesResponse,
     GtfsRealtimeVehiclesResponse,
     HealthResponse,
+    JourneysResponse,
     NextTrainResponse,
     StationDeparturesResponse,
     StationListResponse,
@@ -138,9 +141,16 @@ def create_app(
     def get_service() -> TimetableService:
         return service
 
+    static_dir = Path(__file__).resolve().parent / "static"
+    if static_dir.is_dir():
+        app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
+
     @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
-    async def root() -> RedirectResponse:
-        return RedirectResponse(url="/docs", status_code=307)
+    async def root() -> FileResponse:
+        return FileResponse(
+            static_dir / "index.html",
+            media_type="text/html; charset=utf-8",
+        )
 
     @app.get("/health", response_model=HealthResponse, tags=["System"])
     async def health() -> HealthResponse:
@@ -322,6 +332,51 @@ def create_app(
             limit=limit,
             travel_date=travel_date,
             include_schedule=include_schedule,
+        )
+
+    @app.get(
+        "/journeys",
+        response_model=JourneysResponse,
+        tags=["Journeys"],
+    )
+    async def get_journeys(
+        from_station: str = Query(
+            ...,
+            alias="from",
+            description="Origin station code or name (e.g. CNLLY, HSTON, Dublin Connolly)",
+        ),
+        to_station: Optional[str] = Query(
+            default=None,
+            alias="to",
+            description="Optional destination station code or name (e.g. BRAY, CORK, Galway)",
+        ),
+        date: Optional[date] = Query(
+            default=None,
+            description="Travel date YYYY-MM-DD (defaults to today in Europe/Dublin)",
+        ),
+        from_time: Optional[str] = Query(
+            default=None,
+            description="Start of departure window HH:MM (e.g. 07:00)",
+        ),
+        to_time: Optional[str] = Query(
+            default=None,
+            description="End of departure window HH:MM (e.g. 10:00)",
+        ),
+        limit: int = Query(
+            default=50,
+            ge=1,
+            le=200,
+            description="Maximum journeys to return",
+        ),
+        svc: TimetableService = Depends(get_service),
+    ) -> JourneysResponse:
+        return await svc.get_journeys(
+            from_query=from_station,
+            to_query=to_station,
+            travel_date=date,
+            from_time=from_time,
+            to_time=to_time,
+            limit=limit,
         )
 
     @app.get(

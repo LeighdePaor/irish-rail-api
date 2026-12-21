@@ -182,6 +182,52 @@ class NextTrainResponse(BaseModel):
     meta: ResponseMeta
 
 
+
+class JourneyItem(BaseModel):
+    trip_id: Optional[str] = None
+    train_code: Optional[str] = None
+    route_short_name: Optional[str] = None
+    route_name: Optional[str] = None
+    headsign: Optional[str] = None
+    origin_stop_name: str
+    destination_stop_name: Optional[str] = None
+    departure_time: str = Field(
+        description="Scheduled departure time (GTFS HH:MM:SS or HH:MM)"
+    )
+    departure_time_display: str = Field(description="Normalised 24h HH:MM local time")
+    arrival_time: Optional[str] = Field(
+        default=None, description="Scheduled arrival time at destination (when 'to' is provided)"
+    )
+    arrival_time_display: Optional[str] = Field(
+        default=None, description="Normalised 24h HH:MM arrival time at destination"
+    )
+    duration_mins: Optional[int] = Field(
+        default=None, description="Scheduled journey duration in minutes (when 'to' is provided)"
+    )
+    is_next_day: bool = Field(
+        default=False, description="True when departure_time is >= 24:00:00 (post-midnight)"
+    )
+    realtime: bool = Field(
+        default=False, description="True when enriched with or sourced from Irish Rail live data"
+    )
+    due_in_mins: Optional[int] = None
+    late_mins: Optional[int] = None
+    expected_departure: Optional[str] = None
+    status: Optional[str] = None
+    last_location: Optional[str] = None
+
+
+class JourneysResponse(BaseModel):
+    origin_station: Station
+    destination_station: Optional[Station] = None
+    date: str = Field(description="ISO YYYY-MM-DD travel date")
+    from_time: Optional[str] = None
+    to_time: Optional[str] = None
+    realtime_enriched: bool = False
+    data: list[JourneyItem]
+    meta: ResponseMeta
+
+
 # --- NTA GTFS-Realtime v2 models ---
 
 

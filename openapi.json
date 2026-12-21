@@ -634,6 +634,137 @@
         }
       }
     },
+    "/journeys": {
+      "get": {
+        "tags": [
+          "Journeys"
+        ],
+        "summary": "Get Journeys",
+        "operationId": "get_journeys_journeys_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Origin station code or name (e.g. CNLLY, HSTON, Dublin Connolly)",
+              "title": "From"
+            },
+            "description": "Origin station code or name (e.g. CNLLY, HSTON, Dublin Connolly)"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional destination station code or name (e.g. BRAY, CORK, Galway)",
+              "title": "To"
+            },
+            "description": "Optional destination station code or name (e.g. BRAY, CORK, Galway)"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Travel date YYYY-MM-DD (defaults to today in Europe/Dublin)",
+              "title": "Date"
+            },
+            "description": "Travel date YYYY-MM-DD (defaults to today in Europe/Dublin)"
+          },
+          {
+            "name": "from_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of departure window HH:MM (e.g. 07:00)",
+              "title": "From Time"
+            },
+            "description": "Start of departure window HH:MM (e.g. 07:00)"
+          },
+          {
+            "name": "to_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of departure window HH:MM (e.g. 10:00)",
+              "title": "To Time"
+            },
+            "description": "End of departure window HH:MM (e.g. 10:00)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "Maximum journeys to return",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "Maximum journeys to return"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JourneysResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/gtfs-r/trip-updates": {
       "get": {
         "tags": [
@@ -1758,6 +1889,267 @@
           "gtfs_realtime"
         ],
         "title": "HealthResponse"
+      },
+      "JourneyItem": {
+        "properties": {
+          "trip_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Id"
+          },
+          "train_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Code"
+          },
+          "route_short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Short Name"
+          },
+          "route_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Name"
+          },
+          "headsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headsign"
+          },
+          "origin_stop_name": {
+            "type": "string",
+            "title": "Origin Stop Name"
+          },
+          "destination_stop_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Stop Name"
+          },
+          "departure_time": {
+            "type": "string",
+            "title": "Departure Time",
+            "description": "Scheduled departure time (GTFS HH:MM:SS or HH:MM)"
+          },
+          "departure_time_display": {
+            "type": "string",
+            "title": "Departure Time Display",
+            "description": "Normalised 24h HH:MM local time"
+          },
+          "arrival_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival Time",
+            "description": "Scheduled arrival time at destination (when 'to' is provided)"
+          },
+          "arrival_time_display": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival Time Display",
+            "description": "Normalised 24h HH:MM arrival time at destination"
+          },
+          "duration_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Mins",
+            "description": "Scheduled journey duration in minutes (when 'to' is provided)"
+          },
+          "is_next_day": {
+            "type": "boolean",
+            "title": "Is Next Day",
+            "description": "True when departure_time is >= 24:00:00 (post-midnight)",
+            "default": false
+          },
+          "realtime": {
+            "type": "boolean",
+            "title": "Realtime",
+            "description": "True when enriched with or sourced from Irish Rail live data",
+            "default": false
+          },
+          "due_in_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due In Mins"
+          },
+          "late_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Mins"
+          },
+          "expected_departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Departure"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "last_location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Location"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin_stop_name",
+          "departure_time",
+          "departure_time_display"
+        ],
+        "title": "JourneyItem"
+      },
+      "JourneysResponse": {
+        "properties": {
+          "origin_station": {
+            "$ref": "#/components/schemas/Station"
+          },
+          "destination_station": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Station"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "ISO YYYY-MM-DD travel date"
+          },
+          "from_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Time"
+          },
+          "to_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Time"
+          },
+          "realtime_enriched": {
+            "type": "boolean",
+            "title": "Realtime Enriched",
+            "default": false
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/JourneyItem"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin_station",
+          "date",
+          "data",
+          "meta"
+        ],
+        "title": "JourneysResponse"
       },
       "NextTrainResponse": {
         "properties": {

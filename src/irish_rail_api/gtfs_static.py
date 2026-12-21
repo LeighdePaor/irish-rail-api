@@ -19,7 +19,7 @@ import zipfile
 import httpx
 
 from .config import Settings
-from .models import GtfsStaticStatus, ScheduledDeparture, Station
+from .models import GtfsStaticStatus, JourneyItem, ScheduledDeparture, Station
 
 NTA_ATTRIBUTION = "National Transport Authority (CC BY 4.0)"
 
@@ -707,4 +707,119 @@ class GtfsStaticStore:
                 )
                 if len(results) >= limit:
                     break
+        return results
+
+    def get_journeys(
+        self,
+        *,
+        origin_stop_id: str,
+        origin_stop_name: str,
+        dest_stop_id: Optional[str] = None,
+        dest_stop_name: Optional[str] = None,
+        service_date: date,
+        from_time: Optional[str] = None,
+        to_time: Optional[str] = None,
+        limit: int = 50,
+    ) -> list[JourneyItem]:
+        """Query direct scheduled journeys from origin_stop_id (optionally to dest_stop_id)."""
+        active = self.active_service_ids(service_date)
+        if not active:
+            return []
+
+        from_secs = parse_filter_time_seconds(from_time) if from_time else None
+        to_secs = parse_filter_time_seconds(to_time) if to_time else None
+        placeholders = ",".join("?" for _ in active)
+
+        if dest_stop_id is not None:
+            sql = f"""
+                SELECT
+                    st_orig.trip_id,
+                    st_orig.departure_time AS orig_departure_time,
+                    st_orig.departure_secs AS orig_departure_secs,
+                    st_dest.arrival_time AS dest_arrival_time,
+                    st_dest.departure_time AS dest_departure_time,
+                    t.trip_headsign,
+                    t.trip_short_name,
+                    t.last_stop_name,
+                    r.route_short_name,
+                    r.route_long_name
+                FROM stop_times st_orig
+                JOIN stop_times st_dest
+                  ON st_dest.trip_id = st_orig.trip_id
+                 AND st_dest.stop_id = ?
+                 AND st_orig.stop_sequence < st_dest.stop_sequence
+                JOIN trips t ON t.trip_id = st_orig.trip_id
+                JOIN routes r ON r.route_id = t.route_id
+                WHERE st_orig.stop_id = ?
+                  AND t.service_id IN ({placeholders})
+                  AND (st_orig.pickup_type IS NULL OR st_orig.pickup_type != 1)
+                  AND (st_dest.drop_off_type IS NULL OR st_dest.drop_off_type != 1)
+            """
+            params: list[object] = [dest_stop_id, origin_stop_id, *sorted(active)]
+        else:
+            sql = f"""
+                SELECT
+                    st_orig.trip_id,
+                    st_orig.departure_time AS orig_departure_time,
+                    st_orig.departure_secs AS orig_departure_secs,
+                    NULL AS dest_arrival_time,
+                    NULL AS dest_departure_time,
+                    t.trip_headsign,
+                    t.trip_short_name,
+                    t.last_stop_name,
+                    r.route_short_name,
+                    r.route_long_name
+                FROM stop_times st_orig
+                JOIN trips t ON t.trip_id = st_orig.trip_id
+                JOIN routes r ON r.route_id = t.route_id
+                WHERE st_orig.stop_id = ?
+                  AND t.service_id IN ({placeholders})
+                  AND (st_orig.pickup_type IS NULL OR st_orig.pickup_type != 1)
+            """
+            params = [origin_stop_id, *sorted(active)]
+
+        if from_secs is not None:
+            sql += " AND st_orig.departure_secs >= ?"
+            params.append(from_secs)
+        if to_secs is not None:
+            sql += " AND st_orig.departure_secs <= ?"
+            params.append(to_secs)
+        sql += " ORDER BY st_orig.departure_secs ASC, st_orig.trip_id ASC LIMIT ?"
+        params.append(limit)
+
+        results: list[JourneyItem] = []
+        with self._connect() as conn:
+            for row in conn.execute(sql, params):
+                headsign = row["trip_headsign"] or row["last_stop_name"]
+                dep_raw = row["orig_departure_time"]
+                dep_secs, dep_disp, is_next_day = normalize_gtfs_time(dep_raw)
+
+                arr_raw: Optional[str] = None
+                arr_disp: Optional[str] = None
+                duration_mins: Optional[int] = None
+                if dest_stop_id is not None:
+                    arr_raw = row["dest_arrival_time"] or row["dest_departure_time"]
+                    if arr_raw:
+                        arr_secs, arr_disp, _ = normalize_gtfs_time(arr_raw)
+                        duration_mins = max(0, round((arr_secs - dep_secs) / 60))
+
+                route_name = row["route_long_name"] or row["route_short_name"]
+                results.append(
+                    JourneyItem(
+                        trip_id=row["trip_id"],
+                        train_code=row["trip_short_name"],
+                        route_short_name=row["route_short_name"],
+                        route_name=route_name,
+                        headsign=headsign,
+                        origin_stop_name=origin_stop_name,
+                        destination_stop_name=dest_stop_name if dest_stop_id is not None else headsign,
+                        departure_time=dep_raw,
+                        departure_time_display=dep_disp,
+                        arrival_time=arr_raw,
+                        arrival_time_display=arr_disp,
+                        duration_mins=duration_mins,
+                        is_next_day=is_next_day,
+                        realtime=False,
+                    )
+                )
         return results

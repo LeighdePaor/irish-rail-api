@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#006847">
+  <title>Irish Rail Times</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" aria-label="Irish Rail Times home">
+        <span class="brand-mark" aria-hidden="true">🚆</span>
+        <span class="brand-name">Irish Rail Times</span>
+      </a>
+      <a class="docs-link" href="/docs">API Docs</a>
+    </div>
+  </header>
+
+  <main class="container main">
+    <section class="card search-card" aria-label="Journey search">
+      <form id="search-form" novalidate>
+        <div class="station-stack">
+          <div class="field combobox-field">
+            <label for="from-input">From</label>
+            <div class="input-wrap">
+              <input
+                id="from-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="words"
+                spellcheck="false"
+                placeholder="Starting station (e.g. Connolly, HSTON)"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="from-list"
+                required
+              >
+              <button type="button" class="clear-btn" id="from-clear" aria-label="Clear starting station" hidden>×</button>
+            </div>
+            <ul id="from-list" class="dropdown" role="listbox" aria-label="Starting station suggestions" hidden></ul>
+          </div>
+
+          <div class="swap-row">
+            <button type="button" id="swap-btn" class="swap-btn" aria-label="Swap starting and destination stations" title="Swap stations">
+              <span aria-hidden="true">⇅</span>
+            </button>
+          </div>
+
+          <div class="field combobox-field">
+            <label for="to-input">To <span class="optional-tag">(optional)</span></label>
+            <div class="input-wrap">
+              <input
+                id="to-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="words"
+                spellcheck="false"
+                placeholder="Any destination (optional)"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="to-list"
+              >
+              <button type="button" class="clear-btn" id="to-clear" aria-label="Clear destination station" hidden>×</button>
+            </div>
+            <ul id="to-list" class="dropdown" role="listbox" aria-label="Destination station suggestions" hidden></ul>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="date-input">Day</label>
+            <div class="chip-group" role="group" aria-label="Quick day presets">
+              <button type="button" class="chip" id="day-today" data-day="today">Today</button>
+              <button type="button" class="chip" id="day-tomorrow" data-day="tomorrow">Tomorrow</button>
+            </div>
+          </div>
+          <input id="date-input" type="date" required>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <span class="label-text">Time window</span>
+          </div>
+          <div class="time-grid">
+            <div class="time-col">
+              <label class="sub-label" for="from-time-input">From</label>
+              <input id="from-time-input" type="time">
+            </div>
+            <div class="time-col">
+              <label class="sub-label" for="to-time-input">To</label>
+              <input id="to-time-input" type="time">
+            </div>
+          </div>
+          <div class="chip-group time-chips" role="group" aria-label="Quick time window presets">
+            <button type="button" class="chip" data-preset="now3h">Now +3h</button>
+            <button type="button" class="chip" data-preset="morning">Morning</button>
+            <button type="button" class="chip" data-preset="evening">Evening</button>
+            <button type="button" class="chip" data-preset="allday">All day</button>
+          </div>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+
+        <button type="submit" id="submit-btn" class="primary-btn">Find trains</button>
+      </form>
+    </section>
+
+    <section id="status-area" class="status-area" aria-live="polite" hidden></section>
+
+    <section id="results-section" class="results-section" hidden>
+      <div class="results-header">
+        <div>
+          <h1 id="results-title" class="results-title"></h1>
+          <p id="results-subtitle" class="results-subtitle"></p>
+        </div>
+        <button type="button" id="refresh-btn" class="ghost-btn" aria-label="Refresh results">↻ Refresh</button>
+      </div>
+      <div id="results-list" class="results-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        Data: Irish Rail Realtime API &amp; NTA GTFS (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)
+        · <a href="/docs">API Docs</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
