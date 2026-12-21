@@ -17,6 +17,16 @@ def _env_float(name: str, default: float) -> float:
     return float(raw) if raw is not None and raw.strip() != "" else default
 
 
+AZURE_GTFS_DB_PATH = "/home/data/gtfs_irish_rail.sqlite"
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
 def _env_opt_str(name: str) -> Optional[str]:
     raw = os.getenv(name)
     if raw is None or raw.strip() == "":
@@ -54,6 +64,7 @@ class Settings:
     )
     gtfs_db_path: str = "data/gtfs_irish_rail.sqlite"
     gtfs_min_refresh_seconds: int = 86_400   # 24 hours minimum between static zip checks
+    gtfs_auto_seed: bool = False             # Seed GTFS DB in background on startup if missing
 
     # NTA GTFS-Realtime v2 (CC BY 4.0, free API key from developer.nationaltransport.ie)
     nta_gtfs_r_base_url: str = "https://api.nationaltransport.ie/gtfsr/v2"
@@ -61,6 +72,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        on_azure = bool(os.getenv("WEBSITE_SITE_NAME"))
         return cls(
             upstream_base_url=os.getenv(
                 "IRISH_RAIL_BASE_URL", cls.upstream_base_url
@@ -106,7 +118,9 @@ class Settings:
             gtfs_static_url=os.getenv(
                 "IRISH_RAIL_GTFS_STATIC_URL", cls.gtfs_static_url
             ),
-            gtfs_db_path=os.getenv("IRISH_RAIL_GTFS_DB_PATH", cls.gtfs_db_path),
+            gtfs_db_path=os.getenv("IRISH_RAIL_GTFS_DB_PATH")
+            or (AZURE_GTFS_DB_PATH if on_azure else cls.gtfs_db_path),
+            gtfs_auto_seed=_env_bool("IRISH_RAIL_GTFS_AUTO_SEED", on_azure),
             gtfs_min_refresh_seconds=_env_int(
                 "IRISH_RAIL_GTFS_MIN_REFRESH_SECONDS", cls.gtfs_min_refresh_seconds
             ),

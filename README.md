@@ -101,6 +101,24 @@ curl -s "http://127.0.0.1:8765/gtfs-r/trip-updates?irish_rail_only=true"
 | `IRISH_RAIL_NTA_GTFS_R_BASE_URL` | `https://api.nationaltransport.ie/gtfsr/v2` | NTA GTFS-R v2 base URL |
 | `NTA_GTFS_R_API_KEY` | *(unset)* | Free NTA developer portal key (`x-api-key`) |
 
+## Deploy: Azure App Service Always Free (F1, Linux, Python)
+
+The repo can be deployed as-is to Azure App Service Linux on the **F1 (Free, €0/mo)** plan.
+
+```bash
+az group create -n rg-irish-rail-api -l northeurope
+az appservice plan create -g rg-irish-rail-api -n asp-irish-rail-api-f1 --is-linux --sku F1 -l northeurope
+az webapp create -g rg-irish-rail-api -p asp-irish-rail-api-f1 -n <unique-app-name> --runtime "PYTHON:3.12"
+az webapp config appsettings set -g rg-irish-rail-api -n <unique-app-name> --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true
+az webapp config set -g rg-irish-rail-api -n <unique-app-name> --startup-file "bash startup.sh"
+az webapp deployment source config -g rg-irish-rail-api -n <unique-app-name> --repo-url https://github.com/LeighdePaor/irish-rail-api --branch main --manual-integration
+```
+
+- **Startup command:** `bash startup.sh` -> `gunicorn -w 1 -k uvicorn.workers.UvicornWorker --bind=0.0.0.0:${PORT:-8000} --timeout 120 asgi:app` (single worker keeps RAM low and the in-memory cache coherent).
+- **Persistent GTFS cache:** when `WEBSITE_SITE_NAME` is set (App Service), the SQLite DB defaults to `/home/data/gtfs_irish_rail.sqlite` (persistent `/home` storage). If missing on first start, it is seeded once in the background (`IRISH_RAIL_GTFS_AUTO_SEED`, default `true` on Azure, `false` locally) without blocking startup or `/health`.
+- **GTFS-R v2:** add `NTA_GTFS_R_API_KEY` as an App Setting (never commit it). Without it, `/gtfs-r/*` returns 503 and everything else works.
+- F1 has no Always On, so the first request after idle has a cold start of several seconds.
+
 ## Attribution & Licences
 
 - **Irish Rail Realtime XML:** Provided as-is by Iarnród Éireann (`https://api.irishrail.ie/realtime/`).

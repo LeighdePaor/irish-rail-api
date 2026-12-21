@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
+import logging
 from datetime import date
 import time
 from typing import Optional
@@ -56,7 +58,19 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        seed_task = None
+        if cfg.gtfs_auto_seed and not gtfs_store.is_loaded():
+            async def _seed() -> None:
+                try:
+                    await gtfs_store.refresh_from_url()
+                except Exception as exc:  # never crash the app on seed failure
+                    logging.getLogger(__name__).warning("GTFS auto-seed failed: %s", exc)
+
+            seed_task = asyncio.create_task(_seed())
+        _app.state.gtfs_seed_task = seed_task
         yield
+        if seed_task is not None and not seed_task.done():
+            seed_task.cancel()
         await ir_client.aclose()
         await gtfs_r_client.aclose()
 
