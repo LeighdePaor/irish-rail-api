@@ -1,4 +1,1440 @@
-[... earlier output omitted: 1437 lines, 38622 characters dropped from the start ...]
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Irish Rail Timetable JSON API",
+    "description": "Cached, rate-limited, normalised JSON API wrapping the official Irish Rail Realtime XML service (api.irishrail.ie/realtime) plus NTA GTFS Static (full-day/future schedules, CC BY 4.0) and optional NTA GTFS-Realtime v2 (CC BY 4.0, via NTA_GTFS_R_API_KEY).",
+    "version": "0.2.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stations": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "List Stations",
+        "operationId": "list_stations_stations_get",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "A",
+                "M",
+                "S",
+                "D"
+              ],
+              "type": "string",
+              "description": "Station type filter: A=All, M=Mainline, S=Suburban, D=DART",
+              "default": "A",
+              "title": "Type"
+            },
+            "description": "Station type filter: A=All, M=Mainline, S=Suburban, D=DART"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring match on station name, alias, or code",
+              "title": "Q"
+            },
+            "description": "Case-insensitive substring match on station name, alias, or code"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stations/{code}": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Get Station",
+        "operationId": "get_station_stations__code__get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stations/{code}/departures": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Get Station Departures",
+        "operationId": "get_station_departures_stations__code__departures_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "mins",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 5,
+              "description": "Lookahead window in minutes (5-90, Irish Rail API limit)",
+              "default": 90,
+              "title": "Mins"
+            },
+            "description": "Lookahead window in minutes (5-90, Irish Rail API limit)"
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional case-insensitive substring filter on direction",
+              "title": "Direction"
+            },
+            "description": "Optional case-insensitive substring filter on direction"
+          },
+          {
+            "name": "destination",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional case-insensitive substring filter on destination",
+              "title": "Destination"
+            },
+            "description": "Optional case-insensitive substring filter on destination"
+          },
+          {
+            "name": "train_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional case-insensitive filter on train type (e.g. DART, Intercity)",
+              "title": "Train Type"
+            },
+            "description": "Optional case-insensitive filter on train type (e.g. DART, Intercity)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationDeparturesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stations/{code}/schedule": {
+      "get": {
+        "tags": [
+          "GTFS Static"
+        ],
+        "summary": "Get Station Schedule",
+        "operationId": "get_station_schedule_stations__code__schedule_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Service date in ISO YYYY-MM-DD (defaults to today in Europe/Dublin; supports future dates within GTFS calendar)",
+              "title": "Date"
+            },
+            "description": "Service date in ISO YYYY-MM-DD (defaults to today in Europe/Dublin; supports future dates within GTFS calendar)"
+          },
+          {
+            "name": "from_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional earliest departure time filter in HH:MM (supports >=24:00 for post-midnight)",
+              "title": "From Time"
+            },
+            "description": "Optional earliest departure time filter in HH:MM (supports >=24:00 for post-midnight)"
+          },
+          {
+            "name": "to_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional latest departure time filter in HH:MM",
+              "title": "To Time"
+            },
+            "description": "Optional latest departure time filter in HH:MM"
+          },
+          {
+            "name": "destination",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional case-insensitive filter on trip headsign, final stop, or route name",
+              "title": "Destination"
+            },
+            "description": "Optional case-insensitive filter on trip headsign, final stop, or route name"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Maximum scheduled departures to return (default 50, max 500)",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "Maximum scheduled departures to return (default 50, max 500)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trains": {
+      "get": {
+        "tags": [
+          "Trains"
+        ],
+        "summary": "List Current Trains",
+        "operationId": "list_current_trains_trains_get",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "A",
+                "M",
+                "S",
+                "D"
+              ],
+              "type": "string",
+              "description": "Train type filter: A=All, M=Mainline, S=Suburban, D=DART",
+              "default": "A",
+              "title": "Type"
+            },
+            "description": "Train type filter: A=All, M=Mainline, S=Suburban, D=DART"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "R",
+                    "N",
+                    "T"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional status filter: R=Running, N=Not yet running, T=Terminated",
+              "title": "Status"
+            },
+            "description": "Optional status filter: R=Running, N=Not yet running, T=Terminated"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentTrainsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trains/{train_id}": {
+      "get": {
+        "tags": [
+          "Trains"
+        ],
+        "summary": "Get Train Movements",
+        "operationId": "get_train_movements_trains__train_id__get",
+        "parameters": [
+          {
+            "name": "train_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Train Id"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Service date in ISO YYYY-MM-DD (defaults to today in Europe/Dublin)",
+              "title": "Date"
+            },
+            "description": "Service date in ISO YYYY-MM-DD (defaults to today in Europe/Dublin)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainMovementsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/next-train": {
+      "get": {
+        "tags": [
+          "Convenience"
+        ],
+        "summary": "Next Train",
+        "operationId": "next_train_next_train_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Origin station code (e.g. CNLLY) or name/alias (e.g. Heuston)",
+              "title": "From"
+            },
+            "description": "Origin station code (e.g. CNLLY) or name/alias (e.g. Heuston)"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional destination station code or name substring filter",
+              "title": "To"
+            },
+            "description": "Optional destination station code or name substring filter"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional ISO YYYY-MM-DD date (future dates automatically use NTA GTFS Static)",
+              "title": "Date"
+            },
+            "description": "Optional ISO YYYY-MM-DD date (future dates automatically use NTA GTFS Static)"
+          },
+          {
+            "name": "include_schedule",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "When true, also include upcoming GTFS Static scheduled departures",
+              "default": false,
+              "title": "Include Schedule"
+            },
+            "description": "When true, also include upcoming GTFS Static scheduled departures"
+          },
+          {
+            "name": "mins",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 5,
+              "description": "Realtime lookahead window in minutes (5-90)",
+              "default": 90,
+              "title": "Mins"
+            },
+            "description": "Realtime lookahead window in minutes (5-90)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "description": "Maximum number of upcoming trains to return",
+              "default": 5,
+              "title": "Limit"
+            },
+            "description": "Maximum number of upcoming trains to return"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextTrainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gtfs-r/trip-updates": {
+      "get": {
+        "tags": [
+          "GTFS Realtime v2"
+        ],
+        "summary": "Gtfs R Trip Updates",
+        "operationId": "gtfs_r_trip_updates_gtfs_r_trip_updates_get",
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by exact GTFS trip_id",
+              "title": "Trip Id"
+            },
+            "description": "Filter by exact GTFS trip_id"
+          },
+          {
+            "name": "route_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by exact GTFS route_id",
+              "title": "Route Id"
+            },
+            "description": "Filter by exact GTFS route_id"
+          },
+          {
+            "name": "stop_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter to updates touching stop_id",
+              "title": "Stop Id"
+            },
+            "description": "Filter to updates touching stop_id"
+          },
+          {
+            "name": "irish_rail_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Filter national NTA feed to Irish Rail trips/routes (using loaded GTFS Static IDs)",
+              "default": true,
+              "title": "Irish Rail Only"
+            },
+            "description": "Filter national NTA feed to Irish Rail trips/routes (using loaded GTFS Static IDs)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GtfsRealtimeTripUpdatesResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NTA_GTFS_R_API_KEY is not configured or upstream circuit breaker is open"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gtfs-r/vehicles": {
+      "get": {
+        "tags": [
+          "GTFS Realtime v2"
+        ],
+        "summary": "Gtfs R Vehicles",
+        "operationId": "gtfs_r_vehicles_gtfs_r_vehicles_get",
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by exact GTFS trip_id",
+              "title": "Trip Id"
+            },
+            "description": "Filter by exact GTFS trip_id"
+          },
+          {
+            "name": "route_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by exact GTFS route_id",
+              "title": "Route Id"
+            },
+            "description": "Filter by exact GTFS route_id"
+          },
+          {
+            "name": "irish_rail_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Filter national NTA feed to Irish Rail trips/routes (using loaded GTFS Static IDs)",
+              "default": true,
+              "title": "Irish Rail Only"
+            },
+            "description": "Filter national NTA feed to Irish Rail trips/routes (using loaded GTFS Static IDs)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GtfsRealtimeVehiclesResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "NTA_GTFS_R_API_KEY is not configured or upstream circuit breaker is open"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CacheStats": {
+        "properties": {
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          },
+          "hits": {
+            "type": "integer",
+            "title": "Hits"
+          },
+          "misses": {
+            "type": "integer",
+            "title": "Misses"
+          },
+          "stale_hits": {
+            "type": "integer",
+            "title": "Stale Hits"
+          },
+          "coalesced": {
+            "type": "integer",
+            "title": "Coalesced"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entries",
+          "hits",
+          "misses",
+          "stale_hits",
+          "coalesced"
+        ],
+        "title": "CacheStats"
+      },
+      "CircuitBreakerStatus": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "open",
+              "half_open"
+            ],
+            "title": "State"
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "title": "Consecutive Failures"
+          },
+          "opened_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened At"
+          },
+          "base_url": {
+            "type": "string",
+            "title": "Base Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "consecutive_failures",
+          "base_url"
+        ],
+        "title": "CircuitBreakerStatus"
+      },
+      "CurrentTrain": {
+        "properties": {
+          "train_code": {
+            "type": "string",
+            "title": "Train Code"
+          },
+          "train_date": {
+            "type": "string",
+            "title": "Train Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "R=Running, N=Not yet running, T=Terminated"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "public_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_code",
+          "train_date",
+          "status"
+        ],
+        "title": "CurrentTrain"
+      },
+      "CurrentTrainsResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CurrentTrain"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CurrentTrainsResponse"
+      },
+      "Departure": {
+        "properties": {
+          "train_code": {
+            "type": "string",
+            "title": "Train Code"
+          },
+          "train_date": {
+            "type": "string",
+            "title": "Train Date",
+            "description": "Service start date (ISO YYYY-MM-DD when parseable)"
+          },
+          "train_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Train Type"
+          },
+          "station_code": {
+            "type": "string",
+            "title": "Station Code"
+          },
+          "station_name": {
+            "type": "string",
+            "title": "Station Name"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "origin_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Time"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "destination_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Time"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "last_location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Location"
+          },
+          "due_in_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due In Mins"
+          },
+          "late_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Mins"
+          },
+          "scheduled_arrival": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Arrival",
+            "description": "HH:MM local time; null for trains originating here"
+          },
+          "scheduled_departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled Departure",
+            "description": "HH:MM local time; null for trains terminating here"
+          },
+          "expected_arrival": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Arrival",
+            "description": "HH:MM local time; null for trains originating here"
+          },
+          "expected_departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Departure",
+            "description": "HH:MM local time; null for trains terminating here"
+          },
+          "location_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Type",
+            "description": "O=Origin, S=Stop, D=Destination"
+          },
+          "query_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "train_code",
+          "train_date",
+          "station_code",
+          "station_name",
+          "origin",
+          "destination"
+        ],
+        "title": "Departure"
+      },
+      "GtfsRealtimeStatus": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "disabled_no_api_key"
+            ],
+            "title": "Status"
+          },
+          "base_url": {
+            "type": "string",
+            "title": "Base Url"
+          },
+          "consecutive_failures": {
+            "type": "integer",
+            "title": "Consecutive Failures",
+            "default": 0
+          },
+          "circuit_breaker_state": {
+            "type": "string",
+            "enum": [
+              "closed",
+              "open",
+              "half_open"
+            ],
+            "title": "Circuit Breaker State",
+            "default": "closed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "status",
+          "base_url"
+        ],
+        "title": "GtfsRealtimeStatus"
+      },
+      "GtfsRealtimeStopTimeUpdate": {
+        "properties": {
+          "stop_sequence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Sequence"
+          },
+          "stop_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Id"
+          },
+          "arrival_delay_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival Delay Seconds"
+          },
+          "arrival_time": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival Time"
+          },
+          "departure_delay_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure Delay Seconds"
+          },
+          "departure_time": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure Time"
+          },
+          "schedule_relationship": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Relationship"
+          }
+        },
+        "type": "object",
+        "title": "GtfsRealtimeStopTimeUpdate"
+      },
+      "GtfsRealtimeTripUpdate": {
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id"
+          },
+          "trip_id": {
+            "type": "string",
+            "title": "Trip Id"
+          },
+          "route_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "schedule_relationship": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Relationship"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "stop_time_updates": {
+            "items": {
+              "$ref": "#/components/schemas/GtfsRealtimeStopTimeUpdate"
+            },
+            "type": "array",
+            "title": "Stop Time Updates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entity_id",
+          "trip_id"
+        ],
+        "title": "GtfsRealtimeTripUpdate"
+      },
+      "GtfsRealtimeTripUpdatesResponse": {
+        "properties": {
+          "feed_timestamp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feed Timestamp"
+          },
+          "irish_rail_only": {
+            "type": "boolean",
+            "title": "Irish Rail Only",
+            "default": true
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GtfsRealtimeTripUpdate"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "GtfsRealtimeTripUpdatesResponse"
+      },
+      "GtfsRealtimeVehicle": {
         "properties": {
           "entity_id": {
             "type": "string",
