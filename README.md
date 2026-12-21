@@ -119,6 +119,46 @@ az webapp deployment source config -g rg-irish-rail-api -n <unique-app-name> --r
 - **GTFS-R v2:** add `NTA_GTFS_R_API_KEY` as an App Setting (never commit it). Without it, `/gtfs-r/*` returns 503 and everything else works.
 - F1 has no Always On, so the first request after idle has a cold start of several seconds.
 
+## Deploy: Docker & Azure Container Apps (Consumption, Scale-to-Zero)
+
+Build and run locally with Docker (single worker, non-root user, port `8000`):
+
+```bash
+docker build --platform linux/amd64 -t ghcr.io/leighdepaor/irish-rail-api:latest .
+docker run --rm -p 8000:8000 ghcr.io/leighdepaor/irish-rail-api:latest
+```
+
+Push a **public** image to GHCR (free for public images; avoids creating a paid ACR) and deploy to Azure Container Apps Consumption (`min-replicas 0`, `0.25 vCPU`, `0.5Gi`, within the €0 monthly free grant):
+
+```bash
+# 1. Push public image to GHCR (requires a token with write:packages)
+docker push ghcr.io/leighdepaor/irish-rail-api:latest
+
+# 2. Deploy to Azure Container Apps (Consumption, scale-to-zero, no Log Analytics or ACR)
+az provider register --namespace Microsoft.App --wait
+az group create -n rg-irish-rail-api-aca -l northeurope
+az containerapp env create \
+  -n cae-irish-rail-api \
+  -g rg-irish-rail-api-aca \
+  -l northeurope \
+  --logs-destination none
+az containerapp create \
+  -n irish-rail-api \
+  -g rg-irish-rail-api-aca \
+  --environment cae-irish-rail-api \
+  --image ghcr.io/leighdepaor/irish-rail-api:latest \
+  --target-port 8000 \
+  --ingress external \
+  --min-replicas 0 \
+  --max-replicas 1 \
+  --cpu 0.25 \
+  --memory 0.5Gi \
+  --env-vars IRISH_RAIL_GTFS_AUTO_SEED=true IRISH_RAIL_GTFS_DB_PATH=/tmp/gtfs_irish_rail.sqlite
+```
+
+- Add `NTA_GTFS_R_API_KEY` later as a Container Apps secret/env var if desired.
+- With `min-replicas 0`, idle containers scale to zero; the first request after idle triggers a short cold start and seeds `/tmp/gtfs_irish_rail.sqlite` in the background without blocking `/health`.
+
 ## Attribution & Licences
 
 - **Irish Rail Realtime XML:** Provided as-is by Iarnród Éireann (`https://api.irishrail.ie/realtime/`).
