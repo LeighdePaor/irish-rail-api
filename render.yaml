@@ -12,6 +12,6 @@ services:
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: "3.13.5"
+        value: "3.13.18"
       - key: IRISH_RAIL_GTFS_AUTO_SEED
         value: "true"

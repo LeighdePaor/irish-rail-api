@@ -10,7 +10,7 @@ from pathlib import Path
 import time
 from typing import Optional
 
-from fastapi import Depends, FastAPI, Query, Request
+from fastapi import Depends, FastAPI, Path as ApiPath, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -34,8 +34,12 @@ from .models import (
     TrainMovementsResponse,
     TrainStatus,
 )
+from .security import RateLimitMiddleware, SecurityHeadersMiddleware
 from .service import NotFoundError, TimetableService
 from .upstream import CircuitBreakerOpenError, IrishRailClient, UpstreamError
+
+
+log = logging.getLogger(__name__)
 
 
 def create_app(
@@ -46,7 +50,9 @@ def create_app(
     gtfs_realtime: Optional[NtaGtfsRealtimeClient] = None,
 ) -> FastAPI:
     cfg = settings or Settings.from_env()
-    ttl_cache = cache or AsyncTTLCache(max_stale_seconds=cfg.max_stale_seconds)
+    ttl_cache = cache or AsyncTTLCache(
+        max_stale_seconds=cfg.max_stale_seconds, max_entries=cfg.cache_max_entries
+    )
     ir_client = client or IrishRailClient(cfg)
     gtfs_store = gtfs_static or GtfsStaticStore(cfg)
     gtfs_r_client = gtfs_realtime or NtaGtfsRealtimeClient(cfg)
@@ -89,6 +95,16 @@ def create_app(
         lifespan=lifespan,
     )
 
+    # Added last = outermost: security headers wrap everything (including 429s from the limiter).
+    app.add_middleware(
+        RateLimitMiddleware,
+        limit=cfg.rate_limit_requests,
+        window_seconds=cfg.rate_limit_window_seconds,
+        max_buckets=cfg.rate_limit_max_buckets,
+        trusted_proxy_hops=cfg.trusted_proxy_hops,
+    )
+    app.add_middleware(SecurityHeadersMiddleware)
+
     app.state.settings = cfg
     app.state.cache = ttl_cache
     app.state.client = ir_client
@@ -103,18 +119,16 @@ def create_app(
 
     @app.exception_handler(ValueError)
     async def _value_error_handler(_request: Request, exc: ValueError) -> JSONResponse:
-        return JSONResponse(status_code=422, content={"detail": str(exc)})
+        return JSONResponse(status_code=422, content={"detail": str(exc)[:200]})
 
     @app.exception_handler(GtfsStaticNotLoadedError)
     async def _gtfs_static_missing_handler(
         _request: Request, exc: GtfsStaticNotLoadedError
     ) -> JSONResponse:
+        log.info("GTFS static not loaded: %s", exc)
         return JSONResponse(
             status_code=503,
-            content={
-                "detail": str(exc),
-                "hint": "Run './venv/bin/python scripts/refresh_gtfs_static.py' to download and index GTFS_Irish_Rail.zip.",
-            },
+            content={"detail": "GTFS static schedule data is not loaded yet; please retry later."},
         )
 
     @app.exception_handler(GtfsRealtimeNotConfiguredError)
@@ -132,11 +146,18 @@ def create_app(
 
     @app.exception_handler(CircuitBreakerOpenError)
     async def _cb_open_handler(_request: Request, exc: CircuitBreakerOpenError) -> JSONResponse:
-        return JSONResponse(status_code=503, content={"detail": str(exc)})
+        log.warning("Circuit breaker open: %s", exc)
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Upstream Irish Rail service temporarily unavailable; please retry later."},
+        )
 
     @app.exception_handler(UpstreamError)
     async def _upstream_error_handler(_request: Request, exc: UpstreamError) -> JSONResponse:
-        return JSONResponse(status_code=502, content={"detail": str(exc)})
+        log.warning("Upstream error: %s (status=%s)", exc, exc.status_code)
+        return JSONResponse(
+            status_code=502, content={"detail": "Upstream Irish Rail service error; please retry later."}
+        )
 
     def get_service() -> TimetableService:
         return service
@@ -174,6 +195,7 @@ def create_app(
             description="Station type filter: A=All, M=Mainline, S=Suburban, D=DART",
         ),
         q: Optional[str] = Query(
+            max_length=100,
             default=None,
             description="Case-insensitive substring match on station name, alias, or code",
         ),
@@ -183,7 +205,7 @@ def create_app(
 
     @app.get("/stations/{code}", response_model=StationResponse, tags=["Stations"])
     async def get_station(
-        code: str,
+        code: str = ApiPath(..., min_length=1, max_length=16),
         svc: TimetableService = Depends(get_service),
     ) -> StationResponse:
         return await svc.get_station(code)
@@ -194,7 +216,7 @@ def create_app(
         tags=["Stations"],
     )
     async def get_station_departures(
-        code: str,
+        code: str = ApiPath(..., min_length=1, max_length=16),
         mins: int = Query(
             default=90,
             ge=5,
@@ -202,14 +224,17 @@ def create_app(
             description="Lookahead window in minutes (5-90, Irish Rail API limit)",
         ),
         direction: Optional[str] = Query(
+            max_length=32,
             default=None,
             description="Optional case-insensitive substring filter on direction",
         ),
         destination: Optional[str] = Query(
+            max_length=100,
             default=None,
             description="Optional case-insensitive substring filter on destination",
         ),
         train_type: Optional[str] = Query(
+            max_length=32,
             default=None,
             description="Optional case-insensitive filter on train type (e.g. DART, Intercity)",
         ),
@@ -229,21 +254,24 @@ def create_app(
         tags=["GTFS Static"],
     )
     async def get_station_schedule(
-        code: str,
+        code: str = ApiPath(..., min_length=1, max_length=16),
         travel_date: Optional[date] = Query(
             default=None,
             alias="date",
             description="Service date in ISO YYYY-MM-DD (defaults to today in Europe/Dublin; supports future dates within GTFS calendar)",
         ),
         from_time: Optional[str] = Query(
+            max_length=8, pattern=r"^\d{1,2}:\d{2}(:\d{2})?$",
             default=None,
             description="Optional earliest departure time filter in HH:MM (supports >=24:00 for post-midnight)",
         ),
         to_time: Optional[str] = Query(
+            max_length=8, pattern=r"^\d{1,2}:\d{2}(:\d{2})?$",
             default=None,
             description="Optional latest departure time filter in HH:MM",
         ),
         destination: Optional[str] = Query(
+            max_length=100,
             default=None,
             description="Optional case-insensitive filter on trip headsign, final stop, or route name",
         ),
@@ -280,7 +308,7 @@ def create_app(
 
     @app.get("/trains/{train_id}", response_model=TrainMovementsResponse, tags=["Trains"])
     async def get_train_movements(
-        train_id: str,
+        train_id: str = ApiPath(..., min_length=1, max_length=16),
         travel_date: Optional[date] = Query(
             default=None,
             alias="date",
@@ -294,11 +322,13 @@ def create_app(
     async def next_train(
         from_station: str = Query(
             ...,
+            max_length=32,
             alias="from",
             min_length=1,
             description="Origin station code (e.g. CNLLY) or name/alias (e.g. Heuston)",
         ),
         to: Optional[str] = Query(
+            max_length=32,
             default=None,
             description="Optional destination station code or name substring filter",
         ),
@@ -342,10 +372,12 @@ def create_app(
     async def get_journeys(
         from_station: str = Query(
             ...,
+            max_length=32,
             alias="from",
             description="Origin station code or name (e.g. CNLLY, HSTON, Dublin Connolly)",
         ),
         to_station: Optional[str] = Query(
+            max_length=32,
             default=None,
             alias="to",
             description="Optional destination station code or name (e.g. BRAY, CORK, Galway)",
@@ -355,10 +387,12 @@ def create_app(
             description="Travel date YYYY-MM-DD (defaults to today in Europe/Dublin)",
         ),
         from_time: Optional[str] = Query(
+            max_length=8, pattern=r"^\d{1,2}:\d{2}(:\d{2})?$",
             default=None,
             description="Start of departure window HH:MM (e.g. 07:00)",
         ),
         to_time: Optional[str] = Query(
+            max_length=8, pattern=r"^\d{1,2}:\d{2}(:\d{2})?$",
             default=None,
             description="End of departure window HH:MM (e.g. 10:00)",
         ),
@@ -390,9 +424,9 @@ def create_app(
         },
     )
     async def gtfs_r_trip_updates(
-        trip_id: Optional[str] = Query(default=None, description="Filter by exact GTFS trip_id"),
-        route_id: Optional[str] = Query(default=None, description="Filter by exact GTFS route_id"),
-        stop_id: Optional[str] = Query(default=None, description="Filter to updates touching stop_id"),
+        trip_id: Optional[str] = Query(max_length=64, default=None, description="Filter by exact GTFS trip_id"),
+        route_id: Optional[str] = Query(max_length=64, default=None, description="Filter by exact GTFS route_id"),
+        stop_id: Optional[str] = Query(max_length=64, default=None, description="Filter to updates touching stop_id"),
         irish_rail_only: bool = Query(
             default=True,
             description="Filter national NTA feed to Irish Rail trips/routes (using loaded GTFS Static IDs)",
@@ -417,8 +451,8 @@ def create_app(
         },
     )
     async def gtfs_r_vehicles(
-        trip_id: Optional[str] = Query(default=None, description="Filter by exact GTFS trip_id"),
-        route_id: Optional[str] = Query(default=None, description="Filter by exact GTFS route_id"),
+        trip_id: Optional[str] = Query(max_length=64, default=None, description="Filter by exact GTFS trip_id"),
+        route_id: Optional[str] = Query(max_length=64, default=None, description="Filter by exact GTFS route_id"),
         irish_rail_only: bool = Query(
             default=True,
             description="Filter national NTA feed to Irish Rail trips/routes (using loaded GTFS Static IDs)",

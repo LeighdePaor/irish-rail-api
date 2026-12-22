@@ -303,7 +303,6 @@ class CircuitBreakerStatus(BaseModel):
 
 class GtfsStaticStatus(BaseModel):
     loaded: bool
-    db_path: str
     etag: Optional[str] = None
     last_modified: Optional[str] = None
     fetched_at: Optional[str] = None

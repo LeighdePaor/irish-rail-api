@@ -24,7 +24,7 @@ def test_render_yaml_free_frankfurt_without_secrets():
         "startCommand: bash startup.sh",
         "healthCheckPath: /health",
         "scripts/refresh_gtfs_static.py",
-        'value: "3.13.5"',
+        'value: "3.13.18"',
     ):
         assert needle in text
     assert "NTA_GTFS_R_API_KEY\n" not in text.split("envVars:")[1]

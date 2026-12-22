@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from datetime import datetime, timezone
 import random
 import time
@@ -11,6 +12,9 @@ import httpx
 
 from .config import Settings
 from .models import CircuitBreakerStatus
+
+
+logger = logging.getLogger(__name__)
 
 
 class UpstreamError(RuntimeError):
@@ -39,6 +43,7 @@ class IrishRailClient:
             timeout=httpx.Timeout(settings.request_timeout_seconds),
             headers={"User-Agent": settings.user_agent, "Accept": "application/xml, text/xml"},
             follow_redirects=True,
+            max_redirects=3,
         )
         self._clock = clock
         self._sleep = sleep_fn or asyncio.sleep
@@ -108,6 +113,11 @@ class IrishRailClient:
             try:
                 resp = await self._client.get(url, params=params)
                 if resp.status_code == 200:
+                    cap = self._settings.max_xml_bytes
+                    declared = resp.headers.get("content-length")
+                    if (declared and declared.isdigit() and int(declared) > cap) or len(resp.content) > cap:
+                        self._record_failure()
+                        raise UpstreamError(f"Upstream response too large for {endpoint}")
                     self._record_success()
                     return resp.text
 
@@ -120,7 +130,8 @@ class IrishRailClient:
                     self._record_failure()
                     raise last_exc
             except (httpx.TimeoutException, httpx.TransportError) as exc:
-                last_exc = UpstreamError(f"Upstream network error for {endpoint}: {exc}")
+                logger.warning("Upstream network error for %s: %r", endpoint, exc)
+                last_exc = UpstreamError(f"Upstream network error for {endpoint}")
 
             if attempt < self._settings.max_retries:
                 delay = min(

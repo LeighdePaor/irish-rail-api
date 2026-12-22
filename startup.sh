@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Azure App Service (Linux, F1) startup command: bash startup.sh
-set -e
+# Startup command (Render / Docker / Azure App Service): bash startup.sh
+set -euo pipefail
 cd "$(dirname "$0")"
-exec gunicorn -w 1 -k uvicorn.workers.UvicornWorker --bind=0.0.0.0:${PORT:-8000} --timeout 120 asgi:app
+PORT="${PORT:-8000}"
+exec gunicorn -w 1 -k uvicorn.workers.UvicornWorker --bind="0.0.0.0:${PORT}" --timeout 120 asgi:app

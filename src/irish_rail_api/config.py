@@ -70,6 +70,16 @@ class Settings:
     nta_gtfs_r_base_url: str = "https://api.nationaltransport.ie/gtfsr/v2"
     nta_gtfs_r_api_key: Optional[str] = None
 
+    # Inbound hardening (T-175)
+    cache_max_entries: int = 1024
+    rate_limit_requests: int = 120           # per client IP per window; 0 disables
+    rate_limit_window_seconds: float = 60.0
+    rate_limit_max_buckets: int = 10_000
+    trusted_proxy_hops: int = 1              # Render's proxy appends the client IP to X-Forwarded-For
+    max_xml_bytes: int = 10 * 1024 * 1024    # Irish Rail XML response cap
+    max_gtfs_zip_bytes: int = 64 * 1024 * 1024
+    max_gtfs_uncompressed_bytes: int = 512 * 1024 * 1024
+
     @classmethod
     def from_env(cls) -> "Settings":
         on_azure = bool(os.getenv("WEBSITE_SITE_NAME"))
@@ -128,4 +138,10 @@ class Settings:
                 "IRISH_RAIL_NTA_GTFS_R_BASE_URL", cls.nta_gtfs_r_base_url
             ).rstrip("/"),
             nta_gtfs_r_api_key=_env_opt_str("NTA_GTFS_R_API_KEY"),
+            cache_max_entries=_env_int("IRISH_RAIL_CACHE_MAX_ENTRIES", cls.cache_max_entries),
+            rate_limit_requests=_env_int("IRISH_RAIL_RATE_LIMIT_REQUESTS", cls.rate_limit_requests),
+            rate_limit_window_seconds=_env_float(
+                "IRISH_RAIL_RATE_LIMIT_WINDOW_SECONDS", cls.rate_limit_window_seconds
+            ),
+            trusted_proxy_hops=_env_int("IRISH_RAIL_TRUSTED_PROXY_HOPS", cls.trusted_proxy_hops),
         )

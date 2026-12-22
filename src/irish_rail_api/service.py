@@ -560,7 +560,7 @@ class TimetableService:
         # Fallback when GTFS static DB is not loaded
         if effective_date != today_dublin:
             raise GtfsStaticNotLoadedError(
-                f"GTFS static database not loaded at {self.gtfs_static.db_path}; cannot query future date {effective_date.isoformat()}."
+                f"GTFS static schedule data is not loaded yet; cannot query future date {effective_date.isoformat()}."
             )
 
         dep_resp = await self.get_station_departures(origin_station.code, mins=90)

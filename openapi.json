@@ -60,7 +60,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 100
                 },
                 {
                   "type": "null"
@@ -110,6 +111,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
               "title": "Code"
             }
           }
@@ -152,6 +155,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
               "title": "Code"
             }
           },
@@ -176,7 +181,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 32
                 },
                 {
                   "type": "null"
@@ -194,7 +200,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 100
                 },
                 {
                   "type": "null"
@@ -212,7 +219,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 32
                 },
                 {
                   "type": "null"
@@ -262,6 +270,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
               "title": "Code"
             }
           },
@@ -291,7 +301,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 8,
+                  "pattern": "^\\d{1,2}:\\d{2}(:\\d{2})?$"
                 },
                 {
                   "type": "null"
@@ -309,7 +321,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 8,
+                  "pattern": "^\\d{1,2}:\\d{2}(:\\d{2})?$"
                 },
                 {
                   "type": "null"
@@ -327,7 +341,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 100
                 },
                 {
                   "type": "null"
@@ -465,6 +480,8 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
               "title": "Train Id"
             }
           },
@@ -527,6 +544,7 @@
             "schema": {
               "type": "string",
               "minLength": 1,
+              "maxLength": 32,
               "description": "Origin station code (e.g. CNLLY) or name/alias (e.g. Heuston)",
               "title": "From"
             },
@@ -539,7 +557,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 32
                 },
                 {
                   "type": "null"
@@ -648,6 +667,7 @@
             "required": true,
             "schema": {
               "type": "string",
+              "maxLength": 32,
               "description": "Origin station code or name (e.g. CNLLY, HSTON, Dublin Connolly)",
               "title": "From"
             },
@@ -660,7 +680,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 32
                 },
                 {
                   "type": "null"
@@ -697,7 +718,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 8,
+                  "pattern": "^\\d{1,2}:\\d{2}(:\\d{2})?$"
                 },
                 {
                   "type": "null"
@@ -715,7 +738,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 8,
+                  "pattern": "^\\d{1,2}:\\d{2}(:\\d{2})?$"
                 },
                 {
                   "type": "null"
@@ -780,7 +805,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
@@ -798,7 +824,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
@@ -816,7 +843,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
@@ -882,7 +910,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
@@ -900,7 +929,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
@@ -1752,10 +1782,6 @@
             "type": "boolean",
             "title": "Loaded"
           },
-          "db_path": {
-            "type": "string",
-            "title": "Db Path"
-          },
           "etag": {
             "anyOf": [
               {
@@ -1829,8 +1855,7 @@
         },
         "type": "object",
         "required": [
-          "loaded",
-          "db_path"
+          "loaded"
         ],
         "title": "GtfsStaticStatus"
       },

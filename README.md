@@ -23,6 +23,9 @@ cd irish-rail-api
 ### Tests & Scripts
 
 ```bash
+# Dev/test deps are split out of production requirements
+./venv/bin/pip install -r requirements-dev.txt
+
 # Offline unit & fixture test suite
 ./venv/bin/pytest -v
 

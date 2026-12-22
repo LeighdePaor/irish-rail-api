@@ -52,15 +52,29 @@ def normalize_gtfs_time(raw: str) -> tuple[int, str, bool]:
     return total_seconds, f"{display_hour:02d}:{minutes:02d}", is_next_day
 
 
+def _check_zip_limits(zf: "zipfile.ZipFile", max_total_uncompressed: int, max_ratio: int = 200) -> None:
+    """Zip-bomb guard: cap total declared uncompressed size and per-member compression ratio.
+    zipfile itself refuses to read past a member's declared file_size (and checks CRC)."""
+    total = 0
+    for info in zf.infolist():
+        total += info.file_size
+        if total > max_total_uncompressed:
+            raise ValueError("GTFS ZIP exceeds uncompressed size cap")
+        if info.file_size > 1024 * 1024 and info.file_size > max_ratio * max(info.compress_size, 1):
+            raise ValueError("GTFS ZIP member has suspicious compression ratio")
+
+
 def parse_filter_time_seconds(hh_mm: str) -> int:
     """Parse HH:MM or HH:MM:SS filter time (allowing >=24:00 for post-midnight)."""
     parts = hh_mm.strip().split(":")
     if len(parts) < 2:
         raise ValueError(f"Time must be HH:MM (got {hh_mm!r})")
+    if len(parts) > 3 or not all(p.isdigit() and 1 <= len(p) <= 2 for p in parts):
+        raise ValueError(f"Time must be HH:MM or HH:MM:SS (got {hh_mm[:16]!r})")
     hours = int(parts[0])
     minutes = int(parts[1])
     seconds = int(parts[2]) if len(parts) >= 3 else 0
-    if hours < 0 or minutes < 0 or minutes >= 60 or seconds < 0 or seconds >= 60:
+    if hours > 47 or hours < 0 or minutes < 0 or minutes >= 60 or seconds < 0 or seconds >= 60:
         raise ValueError(f"Invalid time value: {hh_mm!r}")
     return hours * 3600 + minutes * 60 + seconds
 
@@ -102,7 +116,7 @@ class GtfsStaticStore:
 
     def get_status(self) -> GtfsStaticStatus:
         if not self.is_loaded():
-            return GtfsStaticStatus(loaded=False, db_path=str(self.db_path))
+            return GtfsStaticStatus(loaded=False)
         with self._connect() as conn:
             meta = dict(conn.execute("SELECT key, value FROM feed_meta").fetchall())
             stops_count = conn.execute("SELECT COUNT(*) FROM stops").fetchone()[0]
@@ -110,7 +124,6 @@ class GtfsStaticStore:
             trips_count = conn.execute("SELECT COUNT(*) FROM trips").fetchone()[0]
         return GtfsStaticStatus(
             loaded=True,
-            db_path=str(self.db_path),
             etag=meta.get("etag"),
             last_modified=meta.get("last_modified"),
             fetched_at=meta.get("fetched_at"),
@@ -175,7 +188,10 @@ class GtfsStaticStore:
                 conn.execute("PRAGMA synchronous = OFF")
                 self._create_schema(conn)
 
+                if len(zip_bytes) > self._settings.max_gtfs_zip_bytes:
+                    raise ValueError("GTFS ZIP exceeds compressed size cap")
                 with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+                    _check_zip_limits(zf, self._settings.max_gtfs_uncompressed_bytes)
                     names = set(zf.namelist())
 
                     def read_csv(filename: str):
@@ -512,6 +528,10 @@ class GtfsStaticStore:
             }
 
         resp.raise_for_status()
+        cap = self._settings.max_gtfs_zip_bytes
+        declared = resp.headers.get("content-length")
+        if (declared and declared.isdigit() and int(declared) > cap) or len(resp.content) > cap:
+            raise ValueError("GTFS ZIP download exceeds size cap")
         new_status = self.load_from_zip_bytes(
             resp.content,
             etag=resp.headers.get("etag"),
@@ -534,7 +554,7 @@ class GtfsStaticStore:
         """
         if not self.is_loaded():
             raise GtfsStaticNotLoadedError(
-                f"GTFS static database not loaded at {self.db_path}. Run scripts/refresh_gtfs_static.py first."
+                "GTFS static schedule data is not loaded yet."
             )
 
         with self._connect() as conn:
@@ -593,7 +613,7 @@ class GtfsStaticStore:
         """Compute active GTFS service_ids for a date using calendar.txt + calendar_dates.txt."""
         if not self.is_loaded():
             raise GtfsStaticNotLoadedError(
-                f"GTFS static database not loaded at {self.db_path}."
+                "GTFS static schedule data is not loaded yet."
             )
         yyyymmdd = service_date.strftime("%Y%m%d")
         weekday_col = WEEKDAY_COLUMNS[service_date.weekday()]

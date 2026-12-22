@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # type hints only; parsing goes through defusedxml
+
+from defusedxml.ElementTree import fromstring as _safe_fromstring
 from typing import Optional
 
 from .models import CurrentTrain, Departure, Station, TrainMovement
@@ -82,7 +84,7 @@ def _find_all(root: ET.Element, tag: str) -> list[ET.Element]:
 
 
 def parse_stations_xml(xml_text: str) -> list[Station]:
-    root = ET.fromstring(xml_text)
+    root = _safe_fromstring(xml_text)
     stations: list[Station] = []
     seen_codes: set[str] = set()
     for node in _find_all(root, "objStation"):
@@ -113,7 +115,7 @@ def parse_stations_xml(xml_text: str) -> list[Station]:
 
 
 def parse_station_data_xml(xml_text: str) -> list[Departure]:
-    root = ET.fromstring(xml_text)
+    root = _safe_fromstring(xml_text)
     departures: list[Departure] = []
     for node in _find_all(root, "objStationData"):
         train_code = _text(node, "Traincode")
@@ -152,7 +154,7 @@ def parse_station_data_xml(xml_text: str) -> list[Departure]:
 
 
 def parse_current_trains_xml(xml_text: str) -> list[CurrentTrain]:
-    root = ET.fromstring(xml_text)
+    root = _safe_fromstring(xml_text)
     trains: list[CurrentTrain] = []
     for node in _find_all(root, "objTrainPositions"):
         train_code = _text(node, "TrainCode")
@@ -183,7 +185,7 @@ def parse_train_movements_xml(
     xml_text: str,
 ) -> tuple[Optional[str], Optional[str], Optional[str], Optional[str], list[TrainMovement]]:
     """Returns (train_code, train_date, origin, destination, movements)."""
-    root = ET.fromstring(xml_text)
+    root = _safe_fromstring(xml_text)
     movements: list[TrainMovement] = []
     train_code: Optional[str] = None
     train_date: Optional[str] = None
