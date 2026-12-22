@@ -38,6 +38,8 @@ from .models import (
 )
 from .upstream import CircuitBreakerOpenError, IrishRailClient, UpstreamError
 from .xml_parser import (
+    canonical_station_code,
+    deduplicate_stations,
     parse_current_trains_xml,
     parse_station_data_xml,
     parse_stations_xml,
@@ -115,9 +117,14 @@ class TimetableService:
         return await self.cache.get_or_fetch(key, self.settings.ttl_stations_seconds, _load)
 
     async def list_stations(
-        self, station_type: StationType = "A", q: Optional[str] = None
+        self,
+        station_type: StationType = "A",
+        q: Optional[str] = None,
+        include_all: bool = False,
     ) -> StationListResponse:
         stations, fetched_at, cache_state = await self._fetch_all_stations_raw(station_type)
+        if not include_all:
+            stations = deduplicate_stations(stations)
         if q:
             needle = q.strip().lower()
             stations = [
@@ -136,28 +143,36 @@ class TimetableService:
 
     async def get_station(self, code: str) -> StationResponse:
         stations, fetched_at, cache_state = await self._fetch_all_stations_raw("A")
-        target = code.strip().upper()
-        for station in stations:
-            if station.code == target:
-                return StationResponse(
-                    data=station,
-                    meta=self._build_meta(
-                        fetched_at, cache_state, self.settings.ttl_stations_seconds, 1
-                    ),
-                )
+        raw_target = code.strip().upper()
+        canonical = canonical_station_code(raw_target)
+        for target in (canonical, raw_target):
+            for station in stations:
+                if station.code == target:
+                    return StationResponse(
+                        data=station,
+                        meta=self._build_meta(
+                            fetched_at, cache_state, self.settings.ttl_stations_seconds, 1
+                        ),
+                    )
         raise NotFoundError(f"Station '{code}' not found")
 
     async def resolve_station(self, query: str) -> Station:
-        """Resolve a station by exact code, exact name/alias, or best substring match."""
-        stations, _, _ = await self._fetch_all_stations_raw("A")
+        """Resolve a station by exact code (including legacy aliases), exact name/alias, or best substring match."""
+        raw_stations, _, _ = await self._fetch_all_stations_raw("A")
+        stations = deduplicate_stations(raw_stations)
         needle = query.strip()
         if not needle:
             raise NotFoundError("Station query cannot be empty")
-        upper = needle.upper()
+        raw_upper = needle.upper()
+        canonical = canonical_station_code(raw_upper)
         lower = needle.lower()
 
-        for s in stations:
-            if s.code == upper:
+        for target in (canonical, raw_upper):
+            for s in stations:
+                if s.code == target:
+                    return s
+        for s in raw_stations:
+            if s.code == raw_upper:
                 return s
         for s in stations:
             if s.name.lower() == lower or (s.alias and s.alias.lower() == lower):

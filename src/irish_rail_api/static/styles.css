@@ -189,6 +189,90 @@ html, body {
   position: relative;
 }
 
+.from-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.from-input-row .input-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.near-me-btn {
+  flex: 0 0 auto;
+  min-height: 46px;
+  min-width: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.near-me-btn:hover,
+.near-me-btn:focus-visible {
+  background: #d8efe6;
+  border-color: var(--brand);
+  outline: none;
+}
+
+.near-me-btn:active {
+  transform: scale(0.97);
+}
+
+.near-me-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.near-me-icon {
+  flex-shrink: 0;
+}
+
+.near-me-status {
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  max-width: 100%;
+}
+
+.near-me-status[hidden] {
+  display: none;
+}
+
+.near-me-status.is-error {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+@media (max-width: 380px) {
+  .near-me-btn {
+    padding: 0 10px;
+    font-size: 0.85rem;
+    gap: 4px;
+  }
+}
+
 .input-wrap {
   position: relative;
   display: flex;

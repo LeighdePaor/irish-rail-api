@@ -17,6 +17,9 @@
   const fromClear = document.getElementById("from-clear");
   const toClear = document.getElementById("to-clear");
   const swapBtn = document.getElementById("swap-btn");
+  const nearMeBtn = document.getElementById("near-me-btn");
+  const nearMeLabel = nearMeBtn ? nearMeBtn.querySelector(".near-me-label") : null;
+  const nearMeStatus = document.getElementById("near-me-status");
   const dateInput = document.getElementById("date-input");
   const fromTimeInput = document.getElementById("from-time-input");
   const toTimeInput = document.getElementById("to-time-input");
@@ -607,7 +610,136 @@
     }
   }
 
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function isValidStationCoord(lat, lon) {
+    return (
+      typeof lat === "number" &&
+      typeof lon === "number" &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lon) &&
+      !(lat === 0 && lon === 0) &&
+      lat >= 50 &&
+      lat <= 56 &&
+      lon >= -11 &&
+      lon <= -4.5
+    );
+  }
+
+  function findNearestStation(userLat, userLon) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const st of stations) {
+      if (!isValidStationCoord(st.latitude, st.longitude)) continue;
+      const d = haversineKm(userLat, userLon, st.latitude, st.longitude);
+      if (d < bestDist) {
+        bestDist = d;
+        best = st;
+      }
+    }
+    return best ? { station: best, distanceKm: bestDist } : null;
+  }
+
+  function formatDistance(km) {
+    if (km < 1) {
+      return `${Math.max(10, Math.round(km * 1000))} m`;
+    }
+    return `${km.toFixed(1)} km`;
+  }
+
+  function setNearMeStatus(message, isError = false) {
+    if (!nearMeStatus) return;
+    if (!message) {
+      nearMeStatus.hidden = true;
+      nearMeStatus.textContent = "";
+      nearMeStatus.classList.remove("is-error");
+      return;
+    }
+    nearMeStatus.textContent = message;
+    nearMeStatus.classList.toggle("is-error", Boolean(isError));
+    nearMeStatus.hidden = false;
+  }
+
+  function setNearMeLoading(loading) {
+    if (!nearMeBtn) return;
+    nearMeBtn.disabled = loading;
+    nearMeBtn.setAttribute("aria-busy", String(loading));
+    if (nearMeLabel) {
+      nearMeLabel.textContent = loading ? "Locating…" : "Near me";
+    }
+  }
+
+  function syncFromState(stationCode) {
+    const params = {
+      from: stationCode,
+      to: extractQueryValue("to", toInput),
+      date: dateInput.value || dublinNowParts(0).isoDate,
+      from_time: fromTimeInput.value,
+      to_time: toTimeInput.value,
+    };
+    saveState(params);
+  }
+
+  async function handleNearMeClick() {
+    if (!navigator.geolocation) {
+      setNearMeStatus("Location isn't supported by this browser.", true);
+      return;
+    }
+    if (!stationsLoaded || stations.length === 0) {
+      setNearMeLoading(true);
+      setNearMeStatus("Loading stations…");
+      await loadStations({});
+      if (!stationsLoaded || stations.length === 0) {
+        setNearMeLoading(false);
+        setNearMeStatus("Couldn't load stations yet. Please try again.", true);
+        return;
+      }
+    }
+
+    setNearMeLoading(true);
+    setNearMeStatus("Finding nearest station…");
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setNearMeLoading(false);
+        const nearest = findNearestStation(pos.coords.latitude, pos.coords.longitude);
+        if (!nearest) {
+          setNearMeStatus("No nearby stations found with valid coordinates.", true);
+          return;
+        }
+        fromBox.selectStation(nearest.station);
+        setNearMeStatus(`Nearest: ${nearest.station.name} (${formatDistance(nearest.distanceKm)})`);
+        syncFromState(nearest.station.code);
+      },
+      (err) => {
+        setNearMeLoading(false);
+        if (err && err.code === 1) {
+          setNearMeStatus("Location permission denied. Type a station name instead.", true);
+        } else if (err && err.code === 3) {
+          setNearMeStatus("Location request timed out. Please try again.", true);
+        } else {
+          setNearMeStatus("Couldn't determine your location right now.", true);
+        }
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
   // Wire up controls
+  if (nearMeBtn) {
+    nearMeBtn.addEventListener("click", handleNearMeClick);
+  }
+  fromInput.addEventListener("input", () => setNearMeStatus(""));
+  fromClear.addEventListener("click", () => setNearMeStatus(""));
   dayTodayBtn.addEventListener("click", () => {
     dateInput.value = dublinNowParts(0).isoDate;
     updateDayChips();

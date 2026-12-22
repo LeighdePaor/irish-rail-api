@@ -202,7 +202,10 @@ def test_security_headers_present(tmp_path, path):
         assert r.headers["x-content-type-options"] == "nosniff"
         assert r.headers["strict-transport-security"] == "max-age=31536000; includeSubDomains"
         assert r.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+        assert "geolocation=(self)" in r.headers["permissions-policy"]
+        assert "geolocation=()" not in r.headers["permissions-policy"]
         assert "camera=()" in r.headers["permissions-policy"]
+        assert "microphone=()" in r.headers["permissions-policy"]
         assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
 
 

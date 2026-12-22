@@ -71,6 +71,18 @@
               "title": "Q"
             },
             "description": "Case-insensitive substring match on station name, alias, or code"
+          },
+          {
+            "name": "include_all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include internal Fast/Slow track timing-point duplicate codes (default false)",
+              "default": false,
+              "title": "Include All"
+            },
+            "description": "Include internal Fast/Slow track timing-point duplicate codes (default false)"
           }
         ],
         "responses": {

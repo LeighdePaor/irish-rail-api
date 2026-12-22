@@ -247,14 +247,14 @@ async def test_schedule_endpoint_and_next_train_fallback(tmp_path: Path):
         r_bad = await client.get("/stations/CNLLY/schedule?date=2026-12-22&from_time=notatime")
         assert r_bad.status_code == 422
 
-        # /next-train with future date routes straight to GTFS static
-        r_future = await client.get("/next-train?from=CNLLY&to=Howth&date=2026-12-22&limit=2")
+        # /next-train with future/non-today date routes straight to GTFS static (deterministic at any hour)
+        r_future = await client.get("/next-train?from=CNLLY&to=Howth&date=2027-01-12&limit=2")
         assert r_future.status_code == 200
         fb = r_future.json()
         assert fb["meta"]["source"] == "nta_gtfs_static"
         assert fb["meta"]["attribution"] == NTA_ATTRIBUTION
         assert len(fb["scheduled_departures"]) == 2
-        assert fb["date"] == "2026-12-22"
+        assert fb["date"] == "2027-01-12"
 
     await upstream_http.aclose()
 

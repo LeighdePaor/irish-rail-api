@@ -24,22 +24,39 @@
         <div class="station-stack">
           <div class="field combobox-field">
             <label for="from-input">From</label>
-            <div class="input-wrap">
-              <input
-                id="from-input"
-                type="text"
-                autocomplete="off"
-                autocapitalize="words"
-                spellcheck="false"
-                placeholder="Starting station (e.g. Connolly, HSTON)"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-expanded="false"
-                aria-controls="from-list"
-                required
+            <div class="from-input-row">
+              <div class="input-wrap">
+                <input
+                  id="from-input"
+                  type="text"
+                  autocomplete="off"
+                  autocapitalize="words"
+                  spellcheck="false"
+                  placeholder="Starting station (e.g. Connolly, HSTON)"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="from-list"
+                  required
+                >
+                <button type="button" class="clear-btn" id="from-clear" aria-label="Clear starting station" hidden>×</button>
+              </div>
+              <button
+                type="button"
+                id="near-me-btn"
+                class="near-me-btn"
+                aria-label="Find nearest station"
+                title="Find nearest station using GPS"
               >
-              <button type="button" class="clear-btn" id="from-clear" aria-label="Clear starting station" hidden>×</button>
+                <svg class="near-me-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+                  <circle cx="12" cy="12" r="7"></circle>
+                </svg>
+                <span class="near-me-label">Near me</span>
+              </button>
             </div>
+            <p id="near-me-status" class="near-me-status" role="status" aria-live="polite" hidden></p>
             <ul id="from-list" class="dropdown" role="listbox" aria-label="Starting station suggestions" hidden></ul>
           </div>
 

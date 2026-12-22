@@ -83,6 +83,57 @@ def _find_all(root: ET.Element, tag: str) -> list[ET.Element]:
     return found
 
 
+# Irish Rail's getAllStationsXML exposes internal Fast/Slow 4-track timing-point
+# codes (+900 / +1000 StationId offsets on the Kildare/Heuston corridor) alongside
+# the canonical passenger station code. Each maps cleanly to its canonical station.
+STATION_CODE_ALIASES: dict[str, str] = {
+    "ADAMF": "ADMTN",  # Adamstown Fast (id=975) -> Adamstown (id=75)
+    "ADAMS": "ADMTN",  # Adamstown Slow (id=1075) -> Adamstown (id=75)
+    "PWESF": "CHORC",  # Park West & Cherry Orchard Fast (id=976) -> CHORC (id=76)
+    "PWESS": "CHORC",  # PARK WEST Slow (id=1076) -> CHORC (id=76)
+    "CLONF": "CLDKN",  # Clondalkin Fast (id=977) -> Clondalkin (id=77)
+    "CLONS": "CLDKN",  # Clondalkin Slow (id=1077) -> Clondalkin (id=77)
+    "HAZEF": "HZLCH",  # Hazelhatch Fast (id=978) -> Hazelhatch (id=78)
+    "HAZES": "HZLCH",  # Hazelhatch Slow (id=1078) -> Hazelhatch (id=78)
+    "KISHF": "KISHO",  # Kishoge Fast (id=906) -> Kishoge (id=506)
+    "KISHS": "KISHO",  # Kishoge Slow (id=1006) -> Kishoge (id=506)
+}
+
+
+def canonical_station_code(code: str) -> str:
+    """Resolve known internal Fast/Slow timing-point codes to their canonical passenger code."""
+    upper = code.strip().upper()
+    return STATION_CODE_ALIASES.get(upper, upper)
+
+
+def deduplicate_stations(stations: list[Station]) -> list[Station]:
+    """Remove internal Fast/Slow track timing-point duplicates for passenger-facing lists.
+
+    1. Drops any known alias code in STATION_CODE_ALIASES when its canonical station
+       is present (or unconditionally drops internal Fast/Slow duplicates).
+    2. For any remaining exact normalized station name collisions, retains the
+       canonical entry with the lowest StationId.
+    """
+    present_codes = {s.code for s in stations}
+    filtered = [
+        s
+        for s in stations
+        if s.code not in STATION_CODE_ALIASES
+        or STATION_CODE_ALIASES[s.code] not in present_codes
+    ]
+
+    by_norm_name: dict[str, Station] = {}
+    for s in filtered:
+        norm = " ".join(s.name.strip().lower().split())
+        existing = by_norm_name.get(norm)
+        if existing is None or s.id < existing.id:
+            by_norm_name[norm] = s
+
+    result = list(by_norm_name.values())
+    result.sort(key=lambda s: (s.name.lower(), s.code))
+    return result
+
+
 def parse_stations_xml(xml_text: str) -> list[Station]:
     root = _safe_fromstring(xml_text)
     stations: list[Station] = []

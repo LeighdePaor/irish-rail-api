@@ -27,7 +27,7 @@ DOCS_CSP = (
 )
 DOCS_PATHS = ("/docs", "/redoc")
 PERMISSIONS_POLICY = (
-    "geolocation=(), camera=(), microphone=(), payment=(), usb=(), "
+    "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), "
     "magnetometer=(), gyroscope=(), accelerometer=()"
 )
 

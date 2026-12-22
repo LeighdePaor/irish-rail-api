@@ -199,9 +199,13 @@ def create_app(
             default=None,
             description="Case-insensitive substring match on station name, alias, or code",
         ),
+        include_all: bool = Query(
+            default=False,
+            description="Include internal Fast/Slow track timing-point duplicate codes (default false)",
+        ),
         svc: TimetableService = Depends(get_service),
     ) -> StationListResponse:
-        return await svc.list_stations(station_type=type, q=q)
+        return await svc.list_stations(station_type=type, q=q, include_all=include_all)
 
     @app.get("/stations/{code}", response_model=StationResponse, tags=["Stations"])
     async def get_station(
